@@ -27,6 +27,16 @@ python3 -m venv .venv
 
 На macOS можно открыть `Запустить.command`. При занятом порте используйте `./run.sh serve --port 0 --open`: команда подберёт свободный порт и напечатает адрес.
 
+### Windows
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\run.bat
+```
+
+Команда `.\run.bat check` проверяет три сценария NP‑01.
+
 ## Что показать
 
 1. Откройте готовый [отчёт NP-01](output/np01/report.html#chain) или запустите расчёт из интерфейса. Требование `RQ-25` связано с отверстием `H04`, гранью STEP `#1477`, операцией `070 / OP60` и нутромером `INS-04`. Пределы `10,000–10,015 мм` видны в [карте техконтроля](output/np01/control.pdf).

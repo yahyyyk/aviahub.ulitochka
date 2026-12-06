@@ -1,6 +1,5 @@
 """Keep archived versions recoverable for 30 days, then remove their reports."""
 
-import fcntl
 import json
 import os
 import re
@@ -9,6 +8,11 @@ from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+
+if os.name == 'nt':
+    import msvcrt
+else:
+    import fcntl
 
 from workbench import group_runs
 
@@ -32,9 +36,21 @@ class WorkspaceArchive:
     @contextmanager
     def locked(self):
         self.output.mkdir(parents=True, exist_ok=True)
-        with (self.output / '.workspace-archive.lock').open('a') as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX)
-            yield
+        with (self.output / '.workspace-archive.lock').open('a+b') as lock:
+            if os.name == 'nt':
+                lock.seek(0)
+                msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
+                try:
+                    yield
+                finally:
+                    lock.seek(0)
+                    msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                fcntl.flock(lock, fcntl.LOCK_EX)
+                try:
+                    yield
+                finally:
+                    fcntl.flock(lock, fcntl.LOCK_UN)
 
     def read(self):
         try:
@@ -59,14 +75,16 @@ class WorkspaceArchive:
         return {run_id for record in records.values() for run_id in record['run_ids']}
 
     def snapshot(self):
-        records = self.read()
+        with self.locked():
+            records = self.read()
         now = self.clock()
         visible = [{key: value for key, value in record.items() if key not in {'run_ids', 'input_folders'}}
                    for record in records.values() if datetime.fromisoformat(record['expires_at']) > now]
         return self.members(records), sorted(visible, key=lambda group: group['archived_at'], reverse=True)
 
     def contains(self, run_id):
-        return any(run_id in record['run_ids'] for record in self.read().values())
+        with self.locked():
+            return any(run_id in record['run_ids'] for record in self.read().values())
 
     def purge_expired(self):
         if self.index.is_file():

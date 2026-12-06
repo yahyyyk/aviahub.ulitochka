@@ -5,71 +5,30 @@ import math
 from html import escape
 from pathlib import Path
 
-from geometry import EPS, Step, dot, envelope, round_curve, subtract, unit
+from geometry import CONIC_CURVES, Step, conic_arc, curve_reference, edge_vertices
 
 
 POINT_BUDGET = 25_000
-CURVE_TYPES = {'CIRCLE', 'ELLIPSE'}
-
-
-def cross(a, b):
-    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
 
 
 def edge_points(model, edge):
-    start_id, end_id, curve_id = model.refs(edge)
-    first = model.vector(model.refs(start_id)[0])
-    last = model.vector(model.refs(end_id)[0])
-    if model.entities[curve_id][0] in {'SURFACE_CURVE', 'SEAM_CURVE'}:
-        # STEP keeps the actual spatial curve ahead of the surface parameter curves.
-        curve_id = model.refs(curve_id)[0]
+    first, last = edge_vertices(model, edge)
+    curve_id, _ = curve_reference(model, edge)
     kind = model.entities[curve_id][0]
     if kind == 'LINE':
         return [first, last]
-    if kind not in CURVE_TYPES:
+    if kind not in CONIC_CURVES:
         return None
 
-    profile = round_curve(model, edge)
-    if not profile:
+    arc = conic_arc(model, edge, first, last)
+    if arc is None:
         return None
-    radius, minor = profile['major'], profile['minor']
-    if not all(math.isfinite(value) and value > 0 for value in (radius, minor)):
-        return None
-    center, normal = profile['center'], profile['normal']
-    placement = model.refs(model.refs(curve_id)[0])
-    reference = model.vector(placement[2]) if len(placement) > 2 else (
-        (1, 0, 0) if abs(normal[0]) <= 0.8 else (0, 1, 0))
-    axial = dot(reference, normal)
-    axis_x = unit(subtract(reference, [axial * n for n in normal]))
-    if not axis_x:
-        return None
-    axis_y = cross(normal, axis_x)
-
-    def parameter(point):
-        vector = subtract(point, center)
-        if abs(dot(vector, normal)) > EPS:
-            return None
-        x, y = dot(vector, axis_x) / radius, dot(vector, axis_y) / minor
-        if not math.isclose(math.hypot(x, y), 1.0, rel_tol=1e-5, abs_tol=EPS):
-            return None
-        return math.atan2(y, x)
-
-    start, end = parameter(first), parameter(last)
-    sense = model.entities[edge][1].rsplit(',', 1)[-1].strip()
-    if start is None or end is None or sense not in {'.T.', '.F.'}:
-        return None
-    direction = 1 if sense == '.T.' else -1
-    sweep = math.tau if math.dist(first, last) <= EPS else ((end - start) * direction) % math.tau
     # Keep both the angular step and the nominal chord error small on curved edges.
-    step = min(math.pi / 18, 2 * math.acos(max(0, 1 - 0.035 / max(radius, minor))))
-    count = min(180, max(2, math.ceil(sweep / max(step, math.tau / 180))))
-    points = [first]
-    for i in range(1, count):
-        phase = start + direction * sweep * i / count
-        x, y = radius * math.cos(phase), minor * math.sin(phase)
-        points.append([o + x * u + y * v for o, u, v in zip(center, axis_x, axis_y)])
-    points.append(last)
-    return points
+    radius = max(math.hypot(*arc.axis_x), math.hypot(*arc.axis_y))
+    step = min(math.pi / 18, 2 * math.acos(max(0, 1 - 0.035 / radius)))
+    count = min(180, max(2, math.ceil(arc.sweep / max(step, math.tau / 180))))
+    points = [arc.point(arc.start + arc.direction * arc.sweep * i / count) for i in range(1, count)]
+    return [first, *points, last]
 
 
 def build(model):
@@ -90,7 +49,7 @@ def build(model):
         edges.append({'id': edge, 'faces': sorted(faces), 'xyz': [[round(n, 6) for n in p] for p in points]})
     if not edges:
         return None
-    return {'edges': edges, 'bounds': envelope([point for edge in edges for point in edge['xyz']]), 'missing': missing}
+    return {'edges': edges, 'bounds': model.box, 'missing': missing}
 
 
 def load(step_path):

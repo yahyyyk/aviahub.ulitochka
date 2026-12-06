@@ -23,10 +23,10 @@ ZONE_STYLE = {
     'normal': ('#19734e', '#e5f3ea'),
     'elevated': ('#815800', '#fff1cd'),
     'critical': ('#a43232', '#fae9e5'),
-    'task_a': ('#1c5dcf', '#c6dcff'),
-    'task_b': ('#087741', '#bdeccc'),
-    'task_c': ('#8c5500', '#ffe48c'),
-    'task_d': ('#b72433', '#ffc3c5'),
+    'task_a': ('#325f92', '#dce8f8'),
+    'task_b': ('#286647', '#d7eddf'),
+    'task_c': ('#88651e', '#f5e9c9'),
+    'task_d': ('#9b3b44', '#f4dddd'),
 }
 
 STYLE = '''<style>
@@ -104,11 +104,11 @@ STYLE = '''<style>
 :is([data-rms-zone=elevated], [data-rms-zone=task_c]), td:has([data-rms-zone=elevated], [data-rms-zone=task_c]) { --vib-level-ink: #815800; --vib-level-bg: #fff1cd; }
 :is([data-rms-zone=critical], [data-rms-zone=task_d]), td:has([data-rms-zone=critical], [data-rms-zone=task_d]) { --vib-level-ink: #a43232; --vib-level-bg: #fae9e5; }
 .vib-bands { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 5px; padding: 0; margin: 0; list-style: none; }
-.vib-bands li { padding: 10px 12px; border-radius: 8px; background: var(--vib-level-bg); color: var(--vib-level-ink); line-height: 1.4; font-size: 13px; }
-.vib-bands li[data-rms-zone=task_a] { background: #1857bb; color: #fff; }
-.vib-bands li[data-rms-zone=task_b] { background: #086e3d; color: #fff; }
-.vib-bands li[data-rms-zone=task_c] { background: #ffc629; color: #3b2900; }
-.vib-bands li[data-rms-zone=task_d] { background: #b72433; color: #fff; }
+.vib-bands li { padding: 9px 11px; border: 1px solid var(--line); border-inline-start: 4px solid var(--vib-level-ink); border-radius: var(--radius-control); background: var(--vib-level-bg); color: var(--vib-level-ink); line-height: 1.4; font-size: 13px; }
+.vib-bands li[data-rms-zone=task_a] { background: #e6eef9; }
+.vib-bands li[data-rms-zone=task_b] { background: #e1f1e7; }
+.vib-bands li[data-rms-zone=task_c] { background: #f7eed8; }
+.vib-bands li[data-rms-zone=task_d] { background: #f8e6e5; }
 .vib-bands strong { display: block; font-size: 14px; }
 .vib-reference-title { margin-bottom: 6px; }
 .vib-scale-source { margin-top: 6px; }

@@ -3,11 +3,17 @@
 import math
 import re
 from collections import defaultdict
+from dataclasses import dataclass
 from decimal import Decimal
 from pathlib import Path
 
 EPS = 1e-5
-ENTITY = re.compile(r'#(\d+)\s*=\s*(\w+)\((.*?)\);', re.S)
+ENTITY = re.compile(r'#(\d+)\s*=\s*(.+)', re.S)
+SIMPLE_ENTITY = re.compile(r'([A-Z][A-Z0-9_]*)\s*\((.*)\)', re.S)
+STEP_DELIMITER = re.compile(r"""['";]|/\*""")
+UNIT_LIST = re.compile(r'\bGLOBAL_UNIT_ASSIGNED_CONTEXT\s*\(\s*\(([^()]*)\)\s*\)')
+WRAPPED_CURVES = {'SURFACE_CURVE', 'SEAM_CURVE', 'TRIMMED_CURVE'}
+CONIC_CURVES = {'CIRCLE', 'ELLIPSE'}
 REF = re.compile(r'#(\d+)')
 FEATURE_TYPES = {'сквозное отверстие': 'hole', 'глухой карман': 'pocket',
                  'продольный уступ': 'ledge', 'цилиндрическая ступень': 'counterbore',
@@ -53,17 +59,69 @@ def parallel(a, b):
     return math.hypot(*subtract(a, b)) <= EPS or math.hypot(*(x + y for x, y in zip(a, b))) <= EPS
 
 
+def step_statements(source):
+    """Split Part 21 records after dropping comments and opaque string contents."""
+    pieces = []
+    position = 0
+    while match := STEP_DELIMITER.search(source, position):
+        pieces.append(source[position:match.start()])
+        position = match.end()
+        if match[0] == ';':
+            yield ''.join(pieces).strip()
+            pieces.clear()
+            continue
+        if match[0] == '/*':
+            end = source.find('*/', position)
+            if end < 0:
+                raise ValueError('Незакрытый комментарий STEP')
+            position = end + 2
+            pieces.append(' ')
+            continue
+        quote = match[0]
+        while True:
+            end = source.find(quote, position)
+            if end < 0:
+                raise ValueError('Незакрытая строка STEP')
+            position = end + 1
+            if quote != "'" or source[position:position + 1] != quote:
+                break
+            position += 1
+        pieces.append(quote * 2)
+
+
+def step_entities(source):
+    entities = {}
+    in_data = False
+    for statement in step_statements(source):
+        if statement == 'DATA' or statement.startswith('DATA('):
+            in_data = True
+        elif statement == 'ENDSEC':
+            in_data = False
+        elif in_data and statement.startswith('#'):
+            match = ENTITY.fullmatch(statement)
+            if match is None:
+                raise ValueError('Некорректная запись сущности STEP')
+            identity, contents = int(match[1]), match[2].strip()
+            if identity in entities:
+                raise ValueError(f'Дублирующаяся сущность STEP #{identity}')
+            simple = SIMPLE_ENTITY.fullmatch(contents)
+            entities[identity] = (simple[1], simple[2]) if simple else ('', contents)
+    return entities
+
+
 class Step:
     def __init__(self, path):
         self.path = Path(path)
         data = self.path.read_text(encoding='utf-8-sig', errors='strict')
-        self.entities = {int(i): (name, args) for i, name, args in ENTITY.findall(data)}
-        if 'SI_UNIT(.MILLI.,.METRE.)' not in re.sub(r'\s', '', data).upper():
-            raise ValueError(f'{path.name}: в MVP поддерживается STEP с единицами длины в мм')
+        self.entities = step_entities(data)
         solids = [i for i, (kind, _) in self.entities.items() if kind == 'MANIFOLD_SOLID_BREP']
         if len(solids) != 1:
-            raise ValueError(f'{path.name}: ожидается одно твердое B-rep тело')
-        shell, = self.refs(solids[0])
+            raise ValueError(f'{self.path.name}: ожидается одно твердое B-rep тело')
+        solid, = solids
+        if not self.uses_millimetres(solid):
+            raise ValueError(f'{self.path.name}: в MVP поддерживается STEP с единицами длины в мм')
+        shell, = self.refs(solid)
+        self.edge_bounds = {}
         self.faces = {i: self.face(i) for i in self.refs(shell)}
         self.box = envelope([corner for f in self.faces.values() for corner in zip(*f['box'])])
         self.edge_faces = defaultdict(set)
@@ -75,6 +133,42 @@ class Step:
 
     def refs(self, i):
         return [int(value) for value in REF.findall(self.entities[i][1])]
+
+    def uses_millimetres(self, solid):
+        contexts = set()
+        for identity, (kind, _) in self.entities.items():
+            if kind not in {'ADVANCED_BREP_SHAPE_REPRESENTATION', 'SHAPE_REPRESENTATION'}:
+                continue
+            refs = self.refs(identity)
+            if refs and solid in refs[:-1]:
+                contexts.add(refs[-1])
+        if not contexts:
+            return False
+        for context in contexts:
+            assignment = UNIT_LIST.search(self.entities.get(context, ('', ''))[1])
+            if assignment is None:
+                return False
+            units = [self.entities.get(int(identity), ('', ''))[1] for identity in REF.findall(assignment[1])]
+            length_units = [re.sub(r'\s+', '', args) for args in units if re.search(r'\bLENGTH_UNIT\s*\(', args)]
+            if len(length_units) != 1:
+                return False
+            metric = re.findall(r'(?<=\))SI_UNIT\(([^()]*)\)', length_units[0])
+            if metric != ['.MILLI.,.METRE.']:
+                return False
+        return True
+
+    def edge_points_for_bounds(self, edge):
+        if edge not in self.edge_bounds:
+            first, last = edge_vertices(self, edge)
+            curve, _ = curve_reference(self, edge)
+            points = [first, last]
+            if self.entities[curve][0] in CONIC_CURVES:
+                arc = conic_arc(self, edge, first, last)
+                if arc is None:
+                    raise ValueError(f'{self.path.name}: некорректная дуга STEP на ребре #{edge}')
+                points.extend(arc.extrema())
+            self.edge_bounds[edge] = points
+        return self.edge_bounds[edge]
 
     def vector(self, i):
         match = re.search(r'\(([^()]*)\)$', self.entities[i][1])
@@ -88,7 +182,7 @@ class Step:
             for bound in boundaries
         ]
         edges = sorted({edge for bound in bounds for edge in bound['edges']})
-        points = {tuple(self.vector(self.refs(vertex)[0])) for edge in edges for vertex in self.refs(edge)[:2]}
+        points = [point for edge in edges for point in self.edge_points_for_bounds(edge)]
         kind, arguments = self.entities[surface]
         if kind not in {'PLANE', 'CYLINDRICAL_SURFACE'}:
             raise ValueError(f'{self.path.name}: поверхность {kind} #{surface} вне семейства плоских NP')
@@ -110,28 +204,106 @@ def feature(kind, ids, **values):
     return {'kind': kind, 'step_ids': sorted(ids), **values}
 
 
-def round_curve(model, edge):
+def edge_vertices(model, edge):
+    return [model.vector(model.refs(vertex)[0]) for vertex in model.refs(edge)[:2]]
+
+
+def curve_reference(model, edge):
     curve = model.refs(edge)[-1]
-    kind, arguments = model.entities[curve]
-    if kind in {'SURFACE_CURVE', 'SEAM_CURVE'}:
-        curve = model.refs(curve)[0]
+    sense = model.entities[edge][1].rsplit(',', 1)[-1].strip()
+    direction = {'.T.': 1, '.F.': -1}.get(sense)
+    seen = set()
+    while model.entities[curve][0] in WRAPPED_CURVES:
+        if curve in seen:
+            raise ValueError(f'Циклическая ссылка на кривую STEP #{curve}')
+        seen.add(curve)
         kind, arguments = model.entities[curve]
-    if kind not in {'CIRCLE', 'ELLIPSE'}:
+        if kind == 'TRIMMED_CURVE':
+            trim = re.search(r',\s*(\.T\.|\.F\.)\s*,\s*\.[A-Z]+\.\s*$', arguments)
+            if trim is None:
+                raise ValueError(f'Не указана ориентация обрезки STEP #{curve}')
+            if direction is not None and trim[1] == '.F.':
+                direction *= -1
+        curve = model.refs(curve)[0]
+    return curve, direction
+
+
+def round_curve(model, edge):
+    curve, _ = curve_reference(model, edge)
+    kind, arguments = model.entities[curve]
+    if kind not in CONIC_CURVES:
         return None
     location, axis, *directions = model.refs(model.refs(curve)[0])
     direction = unit(model.vector(axis))
     if direction is None:
         return None
+    reference = unit(model.vector(directions[0])) if directions else None
     if kind == 'CIRCLE':
         major = minor = float(arguments.rsplit(',', 1)[-1])
-        reference = None
     else:
         major, minor = map(float, arguments.rsplit(',', 2)[-2:])
-        reference = unit(model.vector(directions[0])) if directions else None
         if reference is None:
             return None
+    if not all(math.isfinite(value) and value > 0 for value in (major, minor)):
+        return None
     return {'center': model.vector(location), 'normal': direction, 'major': major, 'minor': minor,
             'reference': reference}
+
+
+@dataclass(frozen=True)
+class ConicArc:
+    center: list
+    axis_x: list
+    axis_y: list
+    start: float
+    direction: int
+    sweep: float
+
+    def point(self, phase):
+        cosine, sine = math.cos(phase), math.sin(phase)
+        return [origin + u * cosine + v * sine for origin, u, v in zip(self.center, self.axis_x, self.axis_y)]
+
+    def extrema(self):
+        for u, v in zip(self.axis_x, self.axis_y):
+            if not u and not v:
+                continue
+            phase = math.atan2(v, u)
+            for candidate in (phase, phase + math.pi):
+                offset = ((candidate - self.start) * self.direction) % math.tau
+                if offset <= self.sweep + 1e-12:
+                    yield self.point(candidate)
+
+
+def conic_arc(model, edge, first, last):
+    profile = round_curve(model, edge)
+    _, direction = curve_reference(model, edge)
+    if not profile or direction is None:
+        return None
+    center, normal = profile['center'], profile['normal']
+    radius, minor = profile['major'], profile['minor']
+    reference = profile['reference'] or ((1, 0, 0) if abs(normal[0]) <= 0.8 else (0, 1, 0))
+    axial = dot(reference, normal)
+    axis_x = unit(subtract(reference, [axial * n for n in normal]))
+    if axis_x is None:
+        return None
+    a, b, c = normal
+    x, y, z = axis_x
+    axis_y = (b * z - c * y, c * x - a * z, a * y - b * x)
+
+    def parameter(point):
+        vector = subtract(point, center)
+        if abs(dot(vector, normal)) > EPS:
+            return None
+        u, v = dot(vector, axis_x) / radius, dot(vector, axis_y) / minor
+        if not math.isclose(math.hypot(u, v), 1.0, rel_tol=EPS, abs_tol=EPS):
+            return None
+        return math.atan2(v, u)
+
+    start, end = parameter(first), parameter(last)
+    if start is None or end is None:
+        return None
+    sweep = math.tau if math.dist(first, last) <= EPS else ((end - start) * direction) % math.tau
+    return ConicArc(center, [u * radius for u in axis_x], [v * minor for v in axis_y], start, direction, sweep)
 
 
 def ring_wall_ids(model, plane, edges):
@@ -287,7 +459,7 @@ def extract(model):
         neighbors = [faces[i] for i in face['neighbors']]
         flat = [p for p in neighbors if p in horizontal]
         side_planes = [p for p in neighbors if p['type'] == 'PLANE' and eq(p['direction'][2], 0)]
-        circles = [e for e in face['edges'] if model.entities[model.refs(model.refs(e)[-1])[0]][0] == 'CIRCLE']
+        circles = [e for e in face['edges'] if model.entities[curve_reference(model, e)[0]][0] == 'CIRCLE']
         closed_rings = [e for e in circles if model.refs(e)[0] == model.refs(e)[1]]
         evidence = f"ось ({x:g}; {y:g}), Ø{2*r:g}, грани по кромкам {[p['id'] for p in neighbors]}"
         if side_planes:
