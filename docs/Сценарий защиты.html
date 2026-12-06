@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Сценарий защиты · Маршрут под замену</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #182b25;
+      --muted: #4a6056;
+      --mint: #8be0bf;
+      --paper: #f3f6f3;
+      --line: #d8e3db;
+      --strong: #175a47;
+      font: 16px/1.53 "Avenir Next", "Segoe UI", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); }
+    .wrap { max-width: 53rem; margin: auto; padding: 0 1.15rem; }
+    header { color: white; background: var(--ink); padding: 2rem 0 1.8rem; }
+    header a { color: var(--mint); }
+    header p { margin: 0 0 .45rem; color: var(--mint); font-weight: 700; }
+    h1 { margin: 0; font-size: clamp(2.15rem, 7vw, 3.65rem); line-height: 1.02; letter-spacing: -.05em; }
+    .header-meta { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: .55rem 1.2rem; }
+    nav { border-bottom: 1px solid var(--line); background: white; }
+    nav .wrap { display: flex; flex-wrap: wrap; gap: .35rem 1.25rem; padding-block: .8rem; }
+    a { color: var(--strong); text-underline-offset: .2em; overflow-wrap: anywhere; }
+    a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid #08795c; outline-offset: 3px; }
+    main { padding-block: 1.1rem 2rem; }
+    main > section { margin-block: 0 1rem; }
+    .card { padding: clamp(1rem, 4vw, 1.45rem); background: white; border: 1px solid var(--line); border-radius: 19px; }
+    .cue { display: inline-block; padding: .14rem .55rem; margin: 0 0 .5rem; border-radius: 100px; background: #e5f3ec; color: var(--strong); font-size: .82rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    h2 { margin: 0 0 .45rem; font-size: clamp(1.28rem, 4vw, 1.65rem); line-height: 1.2; }
+    p { margin: .55rem 0; }
+    blockquote { margin: .7rem 0 .55rem; padding: .48rem .75rem; border-left: .25rem solid #279e7d; background: #e7faf3; }
+    blockquote p { margin: 0; }
+    ul, ol { margin: .4rem 0 .55rem; padding-left: 1.25rem; }
+    li + li { margin-top: .3rem; }
+    code { font-size: .91em; overflow-wrap: anywhere; }
+    .toolbar { color: var(--muted); font-size: .94rem; }
+    .toolbar a + a { margin-left: .85rem; }
+    .numbers { margin-block: .65rem; font-variant-numeric: tabular-nums; }
+    .numbers strong { color: var(--strong); }
+    .rehearsal { background: #e7faf3; }
+    .rehearsal-state, .rehearsal-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem .85rem; }
+    .rehearsal-state { margin: .55rem 0 .75rem; }
+    .rehearsal-clock { font-size: 1.45rem; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .rehearsal-controls button { min-height: 2.75rem; padding: .3rem .85rem; border: 1px solid var(--ink); border-radius: 11px; background: white; color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
+    .rehearsal-controls button:first-child { background: var(--ink); color: white; }
+    .rehearsal-note { color: var(--muted); font-size: .9rem; }
+    .questions details + details { border-top: 1px solid var(--line); }
+    summary { cursor: pointer; font-weight: 700; padding-block: .65rem; }
+    details p { margin-top: 0; }
+    .card > :last-child { margin-bottom: 0; }
+    .skip { position: absolute; transform: translateY(-200%); background: white; padding: .5rem; }
+    .skip:focus { transform: translateY(0); }
+    @media print {
+      body, header, .card, nav { background: white; color: #000; }
+      header { padding-block: 0 .75rem; }
+      header p, header a, a, .numbers strong { color: #000; }
+      .wrap { padding-inline: 0; }
+      nav, .toolbar, .header-meta, .rehearsal { display: none; }
+      .card { break-inside: avoid; margin-bottom: .45rem; padding: .5rem; }
+      details > :not(summary) { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#plan">Перейти к сценарию</a>
+  <header>
+    <div class="wrap">
+      <p>Маршрут под замену</p>
+      <h1>Сценарий защиты</h1>
+      <div class="header-meta"><span>3 минуты 55 секунд</span><a href="../index.html">Главная проекта</a></div>
+    </div>
+  </header>
+  <nav aria-label="Разделы сценария">
+    <div class="wrap"><a href="#start">Подготовка</a><a href="#np01">NP‑01</a><a href="#forecast">Прогноз</a><a href="#npk">NP‑K</a><a href="#questions">Вопросы жюри</a></div>
+  </nav>
+
+  <main class="wrap" id="plan">
+    <section class="card" id="start">
+      <h2>До начала</h2>
+      <p>Откройте <code>Запустить.command</code> или выполните <code>./run.sh serve --open</code> из папки проекта. До старта таймера загрузите STEP, A02 и A03 из <code>data/parts/NP-01</code> и нажмите «Рассчитать маршрут». Держите под рукой комплект выданной детали и показания A10_01. Файл A10_03 примените по сигналу жюри.</p>
+      <p>Для проверки окружения выполните <code>./run.sh check</code>.</p>
+    </section>
+
+    <section class="card rehearsal" id="rehearsal" aria-labelledby="rehearsal-title" hidden>
+      <h2 id="rehearsal-title">Таймер репетиции</h2>
+      <div class="rehearsal-state">
+        <strong class="rehearsal-clock"><span id="rehearsal-clock" role="timer" aria-label="Прошедшее время">0:00</span><span id="rehearsal-duration" aria-hidden="true"> / 3:55</span></strong>
+        <span id="rehearsal-stage" aria-live="polite" aria-atomic="true">Зачем нужен прототип</span>
+      </div>
+      <div class="rehearsal-controls">
+        <button id="rehearsal-toggle" type="button">Старт</button>
+        <button id="rehearsal-reset" type="button">Сброс</button>
+        <a id="rehearsal-jump" href="#opening-stage">К текущему этапу</a>
+      </div>
+      <p class="rehearsal-note">Таймер показывает темп выступления. Время подготовки входов берите из отчёта приложения.</p>
+    </section>
+
+    <section class="card" id="opening-stage" aria-labelledby="opening">
+      <p class="cue" data-end="20">0:00–0:20</p>
+      <h2 id="opening">Зачем нужен прототип</h2>
+      <blockquote><p>«Технолог получает STEP и допуски, а ему нужно решить, как изготовить и проверить деталь. Наш прототип строит техпроцесс и показывает, что менять в картах, если станок становится недоступен».</p></blockquote>
+      <p>Покажите рассчитанный маршрут NP‑01.</p>
+    </section>
+
+    <section class="card" id="np01">
+      <p class="cue" data-end="70">0:20–1:10</p>
+      <h2>Проследить отверстие H04 в NP‑01</h2>
+      <p>Откройте «Деталь». Выберите H04 на виде сверху и покажите диаметр и координаты оси под чертежом. Для RQ‑25 в карточках ниже видны допуск, две операции и инструмент. Нажмите 070 / OP60, чтобы перейти к этой операции. Вернитесь в «Деталь» и нажмите ОК-ТК-100, чтобы открыть строку контроля RQ‑25.</p>
+      <blockquote><p>«RQ‑25 задаёт Ø10 с отклонениями от нуля до плюс 0,015 мм. Цилиндрическая грань STEP #1477 проходит через деталь на оси X = 88, Y = 56. У скруглений кармана тоже R5. Их центры лежат в других координатах, а топология связывает их со стенками и дном кармана».</p></blockquote>
+      <p>В разделе «Документы» откройте «Технологические карты». В МК перейдите по номеру <strong>070 / OP60</strong>. Покажите M01, P60A, развёртку T05, A06_02 RES_REAM, 1200 об/мин и 127,5 мм/мин. В ОК‑ТК покажите 10,000–10,015 мм, INS‑04 и «Подлежит измерению». Из ОК‑070 откройте КЭ с H04.</p>
+      <p class="toolbar"><a href="../output/np01/report.html#chain">Сохранённая трассировка</a><a href="../output/np01/cards.pdf">МК, ОК и ОК‑ТК</a></p>
+    </section>
+
+    <section class="card" id="forecast">
+      <p class="cue" data-end="105">1:10–1:45</p>
+      <h2>Объяснить прогноз на 24 часа</h2>
+      <p>В разделе «Расчёт» откройте «Прогноз отказов» и «Метрики проверки прогноза». Покажите три оценки на 28.11.2026 09:00 мск.</p>
+      <blockquote><p>«Логистическая регрессия использует показания, известные на момент прогноза. Проверили на 195 более поздних полных окнах. За 32 положительными окнами стоят четыре отказа. Базовый прогноз равен 15,18%, это доля положительных окон в обучении».</p></blockquote>
+      <p class="numbers"><strong>Brier 0,0087 против 0,1373</strong> — средняя квадратичная ошибка вероятности, меньше лучше. <strong>ROC AUC 0,9998 против 0,5000</strong> — качество ранжирования, выше лучше. Данные синтетические.</p>
+    </section>
+
+    <section class="card" id="replay">
+      <p class="cue" data-end="140">1:45–2:20</p>
+      <h2>Исключить M01 в учебном NP‑01</h2>
+      <p>В разделе «Маршрут» отчёта NP‑01 откройте «Доступность оборудования», отметьте M01 и нажмите «Пересчитать маршрут». В сравнении покажите <strong>070 / OP60 · M01 → M02</strong>. В разделе «Расчёт» откройте «Проверка станка для операции» и выберите OP60. После исключения M01 оба альтернативных станка проходят проверки A05 и A06. Риск M02 0,55%, M03 0,60%. Изменились восемь назначений и одно перемещение.</p>
+      <p>В сравнении откройте «Подготовка входов» и прочитайте замер с экрана. В «Расчёт» → «Роли и входные файлы» покажите отметки у нормативов, геометрии и прогноза и откройте один результат роли. Контрольные суммы входов, кода и файлов результатов подтверждают возможность их повторного использования. Маршрут, переходы и карты рассчитаны заново.</p>
+      <p class="toolbar"><a href="../output/np01-after/report.html#diff">Сохранённое сравнение</a></p>
+    </section>
+
+    <section class="card" id="npk">
+      <p class="cue" data-end="190">2:20–3:10</p>
+      <h2>Рассчитать выданную деталь</h2>
+      <p>На странице «Новый маршрут» загрузите STEP, A02 и A03. Добавьте выданный A10_01 в «Дополнительных настройках». Если тот же комплект NP‑K уже находится в <code>data/parts/NP-K</code>, приложение подключит показания автоматически. Нажмите «Рассчитать маршрут».</p>
+      <p>Покажите габариты и дополнительный элемент в разделе «Деталь». Для NP‑K это ступень H01‑S, грань #1541 со стороны A. В разделе «Расчёт» выберите OP70 в блоке «Проверка станка для операции» и разверните «Доступ к поверхности и проверка установа». Покажите переустанов, размеры фрезы и ступени и контроль INS‑03.</p>
+    </section>
+
+    <section class="card" id="change">
+      <p class="cue" data-end="235">3:10–3:55</p>
+      <h2>Применить условие жюри и сверить карты</h2>
+      <p>В разделе «Маршрут» исходного отчёта откройте «Импорт доступности A10_03», приложите CSV и нажмите «Применить и пересчитать». Покажите сравнение и обновлённую ОК. При остановке назовите первую заблокированную операцию.</p>
+      <p>Для NP‑K с исключением M01 покажите <strong>OP70 · M01 → M02 · «Решение технолога»</strong>. Объясните, почему M02 допустим по справочникам и зачем подтвердить вылет, зазоры и решение по прогнозу.</p>
+      <blockquote><p>«По каждому назначению технолог может проверить основание. После изменения условий у него есть обновлённые карты и список операций, которые требуют его решения».</p></blockquote>
+    </section>
+
+    <section class="card questions" id="questions">
+      <h2>Вопросы жюри</h2>
+      <details>
+        <summary>Где видно передачу результата между ролями?</summary>
+        <p>Нормативы A04/A07, привязки STEP/A02 и 24‑часовые риски поступают из трёх параллельных ролей в маршрут. Маршрут передаёт назначения роли переходов. Она проверяет оснастку и режимы и возвращает непригодные варианты для перебора. Документация оформляет согласованные МК, ОК и ОК‑ТК. Откройте ссылки на шесть результатов в одноимённом разделе.</p>
+      </details>
+      <details>
+        <summary>Почему на повторе достаточно пересчитать три роли?</summary>
+        <p>Изменение только A10_03 влияет на выбор станка и всё, что от него зависит. Для использованных повторно нормативов, геометрии и прогноза сверяются входы, версия кода и контрольные суммы результатов. Если проверка расходится или файлов не хватает, подготовка запускается заново.</p>
+      </details>
+      <details>
+        <summary>Что происходит, если STEP и требования расходятся?</summary>
+        <p>Для неподтверждённой привязки отчёт сохраняет ID элемента, требования A02, координаты и найденных кандидатов. Технолог получает вопрос, какую грань, сторону обработки и координаты следует принять. Признаки геометрии проверены на выданных моделях семейства NP с осевыми поверхностями.</p>
+      </details>
+      <details>
+        <summary>Когда маршрут остановится? Что остаётся проверить в цехе?</summary>
+        <p>Если для обязательной операции исчерпаны допустимые станки, отчёт показывает остановку и причину. Исключите M01 и M02 через «Доступность оборудования» в разделе «Маршрут» NP‑01. Остановка происходит на 010 / OP10. Высокий прогнозный риск требует решения технолога. Для утверждения установа нужны размеры сборок, схема опор и прижимов, вылет инструмента и зазор выхода.</p>
+      </details>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const byId = (id) => document.getElementById(id);
+      const stages = Array.from(document.querySelectorAll('.cue[data-end]'), (cue) => {
+        const section = cue.closest('section');
+        return {id: section.id, title: `${cue.textContent} · ${section.querySelector('h2').textContent}`, end: Number(cue.dataset.end) * 1000};
+      });
+      const limit = stages[stages.length - 1].end;
+      const clock = byId('rehearsal-clock');
+      const stageName = byId('rehearsal-stage');
+      const toggle = byId('rehearsal-toggle');
+      const jump = byId('rehearsal-jump');
+      const formatTime = (ms) => {
+        const seconds = Math.floor(ms / 1000);
+        return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+      };
+
+      let elapsed = 0;
+      let startedAt = null;
+      let interval = null;
+
+      function elapsedTime() {
+        return Math.min(limit, elapsed + (startedAt === null ? 0 : performance.now() - startedAt));
+      }
+
+      function pause() {
+        elapsed = elapsedTime();
+        startedAt = null;
+        clearInterval(interval);
+        interval = null;
+      }
+
+      function update() {
+        const time = elapsedTime();
+        const done = time >= limit;
+        if (done && startedAt !== null) pause();
+        const stage = stages.find((item) => time < item.end);
+        const title = stage ? stage.title : 'Репетиция завершена';
+        const timestamp = formatTime(time);
+        const toggleText = startedAt !== null ? 'Пауза' : done ? 'Начать заново' : elapsed ? 'Продолжить' : 'Старт';
+        if (clock.textContent !== timestamp) clock.textContent = timestamp;
+        if (toggle.textContent !== toggleText) toggle.textContent = toggleText;
+        if (stageName.textContent !== title) {
+          stageName.textContent = title;
+          jump.setAttribute('href', stage ? `#${stage.id}` : '#questions');
+          jump.textContent = stage ? 'К текущему этапу' : 'К вопросам жюри';
+        }
+      }
+
+      toggle.addEventListener('click', () => {
+        if (startedAt !== null) {
+          pause();
+        } else {
+          if (elapsed >= limit) elapsed = 0;
+          startedAt = performance.now();
+          interval = setInterval(update, 200);
+        }
+        update();
+      });
+      byId('rehearsal-reset').addEventListener('click', () => {
+        pause();
+        elapsed = 0;
+        update();
+      });
+      document.addEventListener('visibilitychange', update);
+
+      byId('rehearsal-duration').textContent = ` / ${formatTime(limit)}`;
+      update();
+      byId('rehearsal').hidden = false;
+    })();
+  </script>
+</body>
+</html>

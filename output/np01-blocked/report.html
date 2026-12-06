@@ -1,0 +1,917 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NP-01 · Маршрут под замену</title><link rel="icon" href="data:,"><style>:root {
+  color-scheme: light;
+  --ink: #182b25;
+  --muted: #4a6056;
+  --surface: #fff;
+  --paper: #f3f6f3;
+  --line: #d8e3db;
+  --deep: #16352c;
+  --sea: #175a47;
+  --mint: #8be0bf;
+  --mint-soft: #e5f3ec;
+  --warning: #82441d;
+  --warning-bg: #fff2df;
+  --red-bg: #fae9e5;
+  --wash: #f6f8f6;
+  --diagram-bg: #163831;
+  --diagram-ink: #f1f8f3;
+  --diagram-muted: #a9c2b9;
+  --diagram-line: #527269;
+  --diagram-accent: #8de3be;
+  --sans: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --radius-panel: 19px;
+  --radius-control: 11px;
+  --panel-pad: clamp(16px, 2.5vw, 29px);
+  --panel-shadow: 0 2px 4px #16352c09, 0 10px 24px #16352c08;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-padding-top: 121px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.5 var(--sans); }
+main { padding: clamp(23px, 3.2vw, 43px) 0 64px; }
+a { color: var(--sea); text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+:where(a, button, input, select, summary):focus-visible { outline: 2px solid #177e62; outline-offset: 3px; }
+p, h1, h2, h3 { margin: 0; }
+h1, h2, h3 { line-height: 1.15; }
+h1 { font-size: clamp(30px, 3.5vw, 48px); font-weight: 700; letter-spacing: -.038em; overflow-wrap: anywhere; }
+h2 { font-size: clamp(21px, 2vw, 27px); font-weight: 700; letter-spacing: -.028em; }
+h3 { font-size: 16px; font-weight: 600; }
+code, .mono { font-family: var(--sans); font-variant-numeric: tabular-nums; }
+.shell { width: min(1190px, calc(100% - 64px)); margin-inline: auto; }
+.skip { position: absolute; top: -100px; z-index: 20; }
+.skip:focus { top: 8px; left: 8px; padding: 8px; background: var(--surface); }
+.topbar { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+.topbar-inner { height: 59px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.brand { display: inline-flex; gap: 9px; align-items: center; color: var(--ink); font-weight: 740; text-decoration: none; line-height: 1.2; }
+.brand-icon { display: grid; place-items: center; width: 32px; height: 32px; flex: 0 0 32px; border-radius: 10px; background: var(--deep); color: var(--mint); font: 19px/1 var(--sans); }
+.nav { display: flex; align-items: center; gap: 8px 20px; flex-wrap: wrap; justify-content: flex-end; }
+.nav a { font-size: 13px; font-weight: 620; color: var(--muted); text-decoration: none; }
+.nav a:hover { color: var(--sea); text-decoration: underline; }
+.stack { display: grid; gap: 16px; margin-top: 18px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-panel); padding: var(--panel-pad); min-width: 0; box-shadow: var(--panel-shadow); }
+.panel-heading, .handoff-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 16px; }
+.panel-heading p, .muted, .fine { color: var(--muted); }
+.fine { font-size: 13px; }
+.section-copy { margin-bottom: 13px; color: var(--muted); }
+.notice { border-left: 3px solid #a56326; border-radius: var(--radius-control); padding: 10px 13px; background: var(--warning-bg); color: #633014; }
+.notice.critical { border-color: #9c3e36; background: var(--red-bg); color: #701e1f; }
+.button { appearance: none; display: inline-flex; align-items: center; justify-content: center; text-align: center; min-height: 43px; padding: 8px 16px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; line-height: 1.25; text-decoration: none; cursor: pointer; }
+.button:hover { border-color: #8fa99b; background: var(--wash); }
+.button.primary { color: white; background: var(--sea); border-color: var(--sea); }
+.button.primary:hover { background: #0e4637; }
+.button[aria-busy='true'] { opacity: .7; cursor: wait; }
+.actions, .upload-footer, .links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 13px; }
+.upload-footer { margin-top: 14px; }
+.runstate { color: var(--sea); font-size: 13px; }
+.runstate:empty { display: none; }
+.runstate:not(:empty) { margin-top: 6px; }
+.tag { display: inline-block; padding: 4px 10px; border-radius: 100px; background: var(--mint-soft); color: var(--sea); font-weight: 700; font-size: 12px; line-height: 1.35; }
+.tag.alert { color: var(--warning); background: var(--warning-bg); }
+.tag.blocked { color: #841f24; background: var(--red-bg); }
+.tag.neutral { background: #edf0ed; color: #475b51; }
+summary { width: fit-content; color: var(--sea); font-weight: 650; cursor: pointer; }
+details { min-width: 0; }
+.notes { margin: 0; padding-left: 20px; }
+.notes li + li { margin-top: 6px; }
+.source-list { overflow-wrap: anywhere; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-control); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { background: var(--wash); color: #354c40; text-align: left; font-weight: 670; font-size: 13px; }
+th, td { padding: 10px 13px; vertical-align: top; border-bottom: 1px solid #e4eae5; }
+tr:last-child td { border-bottom: 0; }
+tr.report-row:target td, tr.report-row:focus td { background: var(--mint-soft); }
+tr.report-row:target td:first-child, tr.report-row:focus td:first-child { box-shadow: inset 3px 0 var(--sea); }
+.report-row:focus { outline: none; }
+input[type=file], select { min-width: 0; max-width: 100%; width: 100%; font: inherit; font-size: 13px; color: var(--ink); }
+input[type=file]::file-selector-button { border: 1px solid var(--line); border-radius: var(--radius-control); padding: 7px 10px; margin-right: 8px; background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+input[type=file]:hover::file-selector-button { border-color: #8fa99b; background: var(--mint-soft); }
+input[type=checkbox], input[type=radio] { accent-color: var(--sea); }
+select { border: 1px solid var(--line); border-radius: var(--radius-control); padding: 7px 9px; background: var(--surface); }
+input[type=search] { min-width: 0; min-height: 41px; width: min(100%, 370px); padding: 8px 11px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--surface); color: var(--ink); font: inherit; }
+.form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.form-field { display: grid; gap: 6px; min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--wash); font-size: 14px; font-weight: 600; }
+.form-field .fine { font-weight: 400; }
+
+/* Start page */
+.intake-page { margin-top: 0; }
+.upload-panel .panel-heading { margin-bottom: 21px; }
+.upload-fields { display: grid; gap: 8px; }
+.file-field { display: grid; grid-template-columns: minmax(160px, .9fr) minmax(0, 1fr); align-items: center; gap: 8px 15px; min-height: 68px; padding: 11px 13px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--wash); cursor: pointer; }
+.file-field:focus-within { border-color: #9ab5a5; }
+.file-field-copy { display: grid; gap: 2px; min-width: 0; }
+.file-field-label { font-weight: 700; }
+.file-field-format, .file-field-name { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.file-field-picker { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
+.file-field-action { display: none; }
+.picker-ready input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.picker-ready .file-field-action { display: inline-flex; align-items: center; min-height: 36px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 6px 11px; font-size: 13px; font-weight: 700; }
+.picker-ready:hover .file-field-action { background: var(--mint-soft); border-color: #9ab5a5; }
+.picker-ready input:focus-visible + .file-field-action { outline: 2px solid #177e62; outline-offset: 3px; }
+.file-field-name { flex: 1 1 85px; min-width: 0; }
+.upload-settings { margin-top: 13px; font-size: 14px; }
+.upload-options { display: grid; gap: 11px; margin-top: 11px; }
+.upload-option label { font-size: 14px; font-weight: 620; }
+.upload-option p { margin-top: 4px; }
+.saved-runs { padding-block: 14px; }
+.saved-runs-summary { font-size: 16px; font-weight: 680; }
+.saved-runs-summary .fine { margin-left: 4px; font-weight: 500; }
+.saved-search { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 12px; margin-block: 13px 10px; }
+.saved-search label { font-size: 14px; font-weight: 600; }
+.saved-empty { margin-top: 11px; }
+.workspace-grid { margin-top: 12px; border-top: 1px solid var(--line); }
+.workspace-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 12px; align-items: start; padding: 12px 0; }
+.workspace-card + .workspace-card { border-top: 1px solid var(--line); }
+.workspace-head p { margin-top: 3px; }
+.workspace-dates, .report-saved { font-size: 12px; font-variant-numeric: tabular-nums; }
+.workspace-dates time, .report-saved time { white-space: nowrap; }
+.report-saved { margin-top: 6px; }
+.workspace-link { text-decoration: none; overflow-wrap: anywhere; }
+.workspace-link:hover { text-decoration: underline; }
+.workspace-actions { justify-self: end; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 13px; }
+.workspace-action { margin: 0; }
+.workspace-button { border: 0; padding: 5px 7px; border-radius: 6px; background: transparent; color: var(--muted); font: 600 13px var(--sans); cursor: pointer; }
+.workspace-button:hover { background: var(--wash); color: var(--sea); text-decoration: underline; }
+.workspace-action[action="/archive"] .workspace-button:hover { color: #842827; background: var(--red-bg); }
+.saved-archive { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 11px; }
+.version-history { grid-column: 1 / -1; font-size: 13px; }
+.version-history ul { list-style: none; padding: 0; margin: 7px 0 0; }
+.version-history li { display: flex; flex-wrap: wrap; gap: 4px 9px; align-items: baseline; padding-block: 4px; }
+
+/* Report workspace */
+.report-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 12px 24px; margin-bottom: 15px; padding: var(--panel-pad); border: 1px solid #cfe0d3; border-radius: var(--radius-panel); background: #e7f1e9; }
+.report-header h1 { font-size: clamp(27px, 3vw, 41px); }
+.report-header .tag { justify-self: start; margin-top: 4px; background: var(--surface); }
+.report-header .tag.alert { background: var(--warning-bg); }
+.report-header .tag.blocked { background: var(--red-bg); }
+.report-meta { display: flex; flex-wrap: wrap; gap: 6px 21px; margin: 11px 0 0; color: var(--muted); font-size: 14px; }
+.report-meta > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 5px; }
+.report-meta dd { margin: 0; color: var(--ink); font-weight: 600; }
+.report-header ~ .notice { margin-bottom: 10px; padding-inline: var(--panel-pad); }
+.report-sections { position: sticky; top: 59px; z-index: 3; display: flex; gap: 4px; align-items: center; overflow-x: auto; padding: 5px calc(var(--panel-pad) - 13px); background: var(--surface); border: 1px solid var(--line); border-radius: 13px; scrollbar-width: thin; }
+.report-sections a { flex-shrink: 0; display: flex; align-items: center; min-height: 38px; padding-inline: 13px; border-radius: 8px; color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 700; }
+.report-sections a:hover { color: var(--sea); background: var(--wash); }
+.report-sections a[aria-current=location] { color: var(--sea); background: var(--mint-soft); }
+.report-sections a:focus-visible { outline-offset: -3px; }
+[data-report-view] { min-width: 0; padding-top: 17px; }
+#work-route { display: grid; gap: 12px; }
+.inspection-table { min-width: 630px; }
+.diff-table { min-width: 680px; }
+.route-table th:first-child { width: 40%; }
+.route-table th:nth-child(2) { width: 24%; }
+.route-table .tag { white-space: normal; }
+.route-table td { overflow-wrap: anywhere; }
+.assigned-state { color: var(--sea); font-weight: 600; }
+.cell-subtitle { display: block; color: var(--muted); font-size: 12px; margin-top: 3px; }
+.route-controls, .control-summary, .compare-links { display: flex; gap: 8px 15px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+.compare-links { margin: 13px 0 0; align-items: baseline; font-size: 14px; }
+.comparison-method .reuse { margin-top: 7px; }
+.route-segments { display: flex; flex-wrap: wrap; gap: 3px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.route-segments label { position: relative; cursor: pointer; }
+.route-segments input { position: absolute; width: 1px; height: 1px; opacity: 0; margin: 0; }
+.route-segments span { display: block; padding: 5px 9px; border: 1px solid transparent; border-radius: 8px; color: var(--muted); font-size: 13px; font-weight: 650; }
+.route-segments input:checked + span { background: var(--mint-soft); border-color: #b7d0c0; color: var(--sea); }
+.route-segments input:focus-visible + span { outline: 2px solid var(--sea); }
+.report-questions { padding: 11px var(--panel-pad); border: 1px solid #e2d3bb; border-radius: var(--radius-control); background: #faf4e9; }
+.report-questions summary { color: #6f4422; }
+.question-count { font-size: 13px; font-variant-numeric: tabular-nums; margin-left: 4px; }
+.report-questions > .fine { margin-top: 7px; }
+.report-questions .notes { margin: 9px 0; font-size: 14px; }
+.recalculate-panel { padding: 0 var(--panel-pad); }
+.equipment-details { padding: 10px 0; }
+.equipment-details + .equipment-details { border-top: 1px solid var(--line); }
+.equipment-details > .fine, .equipment-details form { margin-top: 8px; }
+.machine-toggles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.machine-toggle { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: var(--radius-control); padding: 8px 10px; cursor: pointer; }
+.machine-toggle input { flex-shrink: 0; width: 17px; height: 17px; margin: 0; }
+.machine-toggle-body { display: flex; flex-wrap: wrap; gap: 3px 7px; align-items: baseline; min-width: 0; overflow-wrap: anywhere; }
+.machine-toggle-body span { color: var(--muted); font-size: 13px; }
+.machine-toggle:has(input:checked) { background: #fbf1e7; border-color: #d9bda4; }
+.condition-form { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.condition-form .file-field { flex: 1 1 425px; }
+.document-index { padding: 0; margin: 0; list-style: none; border-block: 1px solid var(--line); }
+.document-row { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 11px 0; }
+.document-row + .document-row { border-top: 1px solid var(--line); }
+.document-format { font-size: 12px; color: var(--muted); }
+.document-link { font-weight: 650; }
+
+/* Evidence and measurements */
+.auxiliary { padding: 11px 0; border-top: 1px solid var(--line); }
+.auxiliary > .panel, .auxiliary > div { margin-top: 10px; }
+.auxiliary > .panel { padding: 0; border: 0; box-shadow: none; }
+.auxiliary > .panel > .panel-heading h2 { font-size: 17px; }
+.calculation-option { margin-top: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+.calculation-option > :is(form, .table-wrap) { margin-top: 9px; }
+.stress-outcome { margin-left: 4px; }
+.agents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.agent { padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-control); }
+.agent h3 { margin: 4px 0; }
+.agent p { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.agent a { display: inline-block; font-size: 13px; margin-top: 6px; }
+.eyebrow { color: var(--muted); font: 600 12px/1.3 var(--sans); }
+
+@media (max-width: 880px) {
+  .shell { width: calc(100% - 38px); }
+  .machine-toggles, .agents { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 660px) {
+  :root { --radius-panel: 15px; }
+  .shell { width: calc(100% - 24px); }
+  main { padding-top: 23px; }
+  .file-field, .form-grid { grid-template-columns: 1fr; }
+  .topbar-inner { gap: 9px; }
+  .nav { gap: 3px 9px; }
+  .brand, .nav a { font-size: 12px; }
+  .brand-icon { width: 27px; height: 27px; flex-basis: 27px; border-radius: 8px; }
+  .report-header { grid-template-columns: 1fr; gap: 9px; }
+  .report-sections { padding-inline: calc(var(--panel-pad) - 9px); }
+  .report-sections a { font-size: 13px; padding-inline: 9px; }
+  .report-meta { gap: 3px 12px; }
+  .workspace-card { grid-template-columns: 1fr; }
+  .workspace-actions { justify-self: start; }
+}
+@media (max-width: 410px) {
+  .report-sections { gap: 1px; padding-inline: 3px; }
+  .report-sections a { padding-inline: 4px; font-size: 12px; }
+  .machine-toggles, .agents { grid-template-columns: 1fr; }
+  .route-table :is(th, td) { padding: 8px; }
+  .route-table th, .route-table .tag { font-size: 11px; }
+}
+@media (max-width: 370px) {
+  html:has(.report-sections) { scroll-padding-top: 161px; }
+  .report-sections { flex-wrap: wrap; }
+}
+</style></head>
+<body><a class="skip" href="#content">К содержанию</a>
+<header class="topbar"><div class="shell topbar-inner"><a class="brand" href="../../index.html"><span class="brand-icon" aria-hidden="true">⌖</span>Маршрут под замену</a><nav class="nav" aria-label="Разделы"></nav></div></header>
+<main class="shell" id="content"><header class="report-header"><div>
+<h1>NP-01 · Планка направляющая</h1>
+<dl class="report-meta"><div><dt>Материал</dt><dd>EN AW-6082 T6</dd></div>
+<div><dt>Габариты STEP</dt><dd>104 × 68 × 16 мм</dd></div><div><dt>Партия</dt><dd>24 шт.</dd></div></dl><p class="report-saved fine">Версия от <time datetime="2026-12-05T22:33:04.421188+00:00" title="Московское время">06.12.2026 01:33</time></p>
+</div><span class="tag blocked">Маршрут остановлен</span></header><p class="notice critical" role="alert">Остановлено на 010 / OP10. Способ выполнить OP10 не обоснован. M01: исключён по A10_03; M02: исключён по A10_03</p><nav class="report-sections" aria-label="Разделы отчёта"><a href="#work-route" data-report-link="work-route">Маршрут</a><a href="#chain" data-report-link="chain">Деталь</a><a href="#control" data-report-link="control">Техконтроль</a><a href="#files" data-report-link="files">Документы</a><a href="#details" data-report-link="details">Расчёт</a></nav><div data-report-view="work-route"><div id="work-route"><section class="panel" id="diff"><div class="panel-heading"><h2>Было → стало → почему</h2><p>M01: исключён · Учебная проверка блокировки · M02: исключён · Учебная проверка блокировки</p></div><div class="table-wrap" tabindex="0"><table class="diff-table"><thead><tr><th scope="col">Операция</th><th scope="col">Было</th><th scope="col">Стало</th><th scope="col">Почему</th></tr></thead><tbody><tr><td><a class="mono" href="#operation-010-OP10">010 / OP10</a><br>Подготовка базовых плоскостей</td><td>010 · M01 · Назначено · P10A T01 + AH02 + FX01, P10B T01 + AH02 + FX01</td><td>010 · — · Остановлено</td><td>Способ выполнить OP10 не обоснован. M01: исключён по A10_03; M02: исключён по A10_03</td></tr><tr><td><a class="mono" href="#operation-020-OP20">020 / OP20</a><br>Обработка наружного контура</td><td>020 · M01 · Назначено · P20A T02 + AH01 + FX02</td><td>020 · — · Ожидает</td><td>Продолжение после разблокировки OP10. Способ выполнить OP20 не обоснован. M01: исключён по A10_03; M02: исключён по A10_03</td></tr><tr><td><a class="mono" href="#operation-030-OP25">030 / OP25</a><br>Фрезерование продольного уступа</td><td>030 · M01 · Назначено · P25A T02 + AH01 + FX02</td><td>030 · — · Ожидает</td><td>Продолжение после разблокировки OP10. Способ выполнить OP25 не обоснован. M01: исключён по A10_03; M02: исключён по A10_03</td></tr><tr><td><a class="mono" href="#operation-040-OP30">040 / OP30</a><br>Обработка верхнего кармана</td><td>040 · M01 · Назначено · P30A T02 + AH01 + FX02, P30B T02 + AH01 + FX02</td><td>040 · — · Ожидает</td><td>Продолжение после разблокировки OP10. Способ выполнить OP30 не обоснован. M01: исключён по A10_03; M02: исключён по A10_03</td></tr><tr><td><a class="mono" href="#operation-050-OP40">050 / OP40</a><br>Обработка отверстий Ø6.6</td><td>050 · M01 · Назначено · P40A T03 + AH01 + FX02</td><td>050 · — · Ожидает</td><td>M01: исключён по A10_03. Продолжение после разблокировки OP10. Доступность, A05 и A06 подтверждены. Сравнение риска среди допустимых: M03 0.60%.</td></tr><tr><td><a class="mono" href="#operation-060-OP50">060 / OP50</a><br>Подготовка отверстия под развёртывание</td><td>060 · M01 · Назначено · P50A T04 + AH01 + FX02</td><td>060 · — · Ожидает</td><td>M01: исключён по A10_03. Продолжение после разблокировки OP10. Доступность, A05 и A06 подтверждены. Сравнение риска среди допустимых: M03 0.60%.</td></tr><tr><td><a class="mono" href="#operation-070-OP60">070 / OP60</a><br>Чистовая обработка отверстия Ø10</td><td>070 · M01 · Назначено · P60A T05 + AH01 + FX02</td><td>070 · — · Ожидает</td><td>M01: исключён по A10_03. Продолжение после разблокировки OP10. Доступность, A05 и A06 подтверждены. Сравнение риска среди допустимых: M03 0.60%.</td></tr><tr><td><a class="mono" href="#operation-080-OP75">080 / OP75</a><br>Снятие заусенцев</td><td>080 · M01 · Назначено · P75A T06 + FX01</td><td>080 · — · Ожидает</td><td>M01: исключён по A10_03. Продолжение после разблокировки OP10. Доступность, A05 и A06 подтверждены. Сравнение риска среди допустимых: M03 0.60%.</td></tr><tr><td>090 / OP15 · Перемещение</td><td>090 · LOG01 · M01 → Q01 · Назначено</td><td>Операции в этой версии нет</td><td>Перемещение больше не требуется при новом назначении рабочих мест.</td></tr><tr><td><a class="mono" href="#operation-090-OP80">090 / OP80</a><br>Итоговый технический контроль</td><td>100 · Q01 · Назначено · P80A FX04, P80B FX04</td><td>090 · — · Ожидает</td><td>План измерений сохранён. Итоговый контроль ожидает возобновления маршрута после OP10.</td></tr></tbody></table></div><div class="compare-links"><a href="../np01/report.html">Исходная версия</a><details class="comparison-method"><summary>Подготовка входов</summary>
+<div class="reuse"><p>Повторно использованы нормативы, геометрия и прогноз. Назначения, переходы и карты пересчитаны.</p><p class="fine">Изменился только вход A10_03</p><p class="fine">Время подготовки <strong>465 → 2 мс</strong></p></div></details></div></section><details class="report-questions" id="questions"><summary>Вопросы технологу
+<span class="question-count">(1)</span></summary><ul class="notes"><li>010 / OP10: какое оснащение или согласованный способ даст продолжить маршрут? Способ выполнить OP10 не обоснован. M01: исключён по A10_03; M02: исключён по A10_03</li></ul></details><section class="panel" id="route"><div class="panel-heading"><h2>Операции маршрута</h2></div><div class="route-controls" data-route-filter hidden>
+<fieldset class="route-segments" aria-label="Показывать операции по статусу"><label><input type="radio" name="route-view" value="all" checked><span>Все</span></label><label><input type="radio" name="route-view" value="blocked"><span>Остановлены</span></label><label><input type="radio" name="route-view" value="waiting"><span>Ожидают</span></label></fieldset>
+<output class="route-filter-summary fine" aria-live="polite"></output></div><div class="table-wrap" tabindex="0"><table class="route-table"><thead><tr><th scope="col">Операция</th><th scope="col">Рабочее место</th><th scope="col">Статус</th></tr></thead><tbody><tr id="operation-010-OP10" class="report-row" tabindex="-1" data-route-state="blocked"><td><strong>Подготовка базовых плоскостей</strong><span class="cell-subtitle mono">010 / OP10</span></td><td>—</td><td><span class="tag blocked">Остановлено</span><span class="cell-subtitle">Способ выполнить OP10 не обоснован. M01: исключён по A10_03; M02: исключён по A10_03</span></td></tr><tr id="operation-020-OP20" class="report-row" tabindex="-1" data-route-state="waiting"><td><strong>Обработка наружного контура</strong><span class="cell-subtitle mono">020 / OP20</span></td><td>—</td><td><span class="tag neutral">Ожидает</span></td></tr><tr id="operation-030-OP25" class="report-row" tabindex="-1" data-route-state="waiting"><td><strong>Фрезерование продольного уступа</strong><span class="cell-subtitle mono">030 / OP25</span></td><td>—</td><td><span class="tag neutral">Ожидает</span></td></tr><tr id="operation-040-OP30" class="report-row" tabindex="-1" data-route-state="waiting"><td><strong>Обработка верхнего кармана</strong><span class="cell-subtitle mono">040 / OP30</span></td><td>—</td><td><span class="tag neutral">Ожидает</span></td></tr><tr id="operation-050-OP40" class="report-row" tabindex="-1" data-route-state="waiting"><td><strong>Обработка отверстий Ø6.6</strong><span class="cell-subtitle mono">050 / OP40</span></td><td>—</td><td><span class="tag neutral">Ожидает</span></td></tr><tr id="operation-060-OP50" class="report-row" tabindex="-1" data-route-state="waiting"><td><strong>Подготовка отверстия под развёртывание</strong><span class="cell-subtitle mono">060 / OP50</span></td><td>—</td><td><span class="tag neutral">Ожидает</span></td></tr><tr id="operation-070-OP60" class="report-row" tabindex="-1" data-route-state="waiting"><td><strong>Чистовая обработка отверстия Ø10</strong><span class="cell-subtitle mono">070 / OP60</span></td><td>—</td><td><span class="tag neutral">Ожидает</span></td></tr><tr id="operation-080-OP75" class="report-row" tabindex="-1" data-route-state="waiting"><td><strong>Снятие заусенцев</strong><span class="cell-subtitle mono">080 / OP75</span></td><td>—</td><td><span class="tag neutral">Ожидает</span></td></tr><tr id="operation-090-OP80" class="report-row" tabindex="-1" data-route-state="waiting"><td><strong>Итоговый технический контроль</strong><span class="cell-subtitle mono">090 / OP80</span></td><td>—</td><td><span class="tag neutral">Ожидает</span></td></tr></tbody></table></div><details class="calculation-option"><summary>Основания назначений</summary><div class="table-wrap" tabindex="0"><table class=""><thead><tr><th scope="col">Операции</th><th scope="col">Основание</th></tr></thead><tbody><tr><td>020 / OP20</td><td>Продолжение после разблокировки OP10. Способ выполнить OP20 не обоснован. M01: исключён по A10_03; M02: исключён по A10_03</td></tr><tr><td>030 / OP25</td><td>Продолжение после разблокировки OP10. Способ выполнить OP25 не обоснован. M01: исключён по A10_03; M02: исключён по A10_03</td></tr><tr><td>040 / OP30</td><td>Продолжение после разблокировки OP10. Способ выполнить OP30 не обоснован. M01: исключён по A10_03; M02: исключён по A10_03</td></tr><tr><td>050 / OP40, 060 / OP50, 070 / OP60, 080 / OP75</td><td>Продолжение после разблокировки OP10. Доступность, A05 и A06 подтверждены. Сравнение риска среди допустимых: M03 0.60%.</td></tr><tr><td>090 / OP80</td><td>План измерений сохранён. Итоговый контроль ожидает возобновления маршрута после OP10.</td></tr></tbody></table></div></details></section></div></div><div data-report-view="chain"><style>
+.digital-thread{--detail-columns:repeat(2,minmax(0,1fr));--detail-gap:16px}
+.digital-thread .dt-workspace{display:grid;gap:var(--detail-gap);--viewer-plot-height:clamp(185px,21vw,250px)}
+.digital-thread .dt-toolbar{display:grid;grid-template-columns:var(--detail-columns);gap:var(--detail-gap);margin:0 0 var(--detail-gap)}
+.digital-thread .dt-field{display:grid;gap:4px;min-width:0}
+.digital-thread .dt-field label{font-size:14px;font-weight:600;color:var(--muted)}
+.digital-thread .dt-toolbar select,.digital-thread .dt-toolbar button{min-height:40px}
+.digital-thread .dt-toolbar select{padding:8px 10px;text-overflow:ellipsis;font-size:14px}
+.digital-thread .dt-problem{grid-column:1/-1;justify-self:start}
+.digital-thread .dt-current{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.digital-thread .dt-projection,.digital-thread .dt-model,.digital-thread .dt-records{min-width:0}
+.digital-thread .dt-projection .pd-body{grid-template-columns:1fr}
+.digital-thread .dt-trace{display:grid;grid-template-columns:var(--detail-columns);gap:var(--detail-gap);margin:0}
+.digital-thread .dt-trace>div{padding:12px 15px;border:1px solid var(--line);border-radius:var(--radius-control);background:var(--wash)}
+.digital-thread .dt-trace dt{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:4px}
+.digital-thread .dt-trace dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.digital-thread .dt-trace dd strong{font-weight:600}
+.digital-thread .dt-trace dd span:not(.tag){display:block;font-size:14px;color:var(--muted)}
+.digital-thread .dt-trace .tag{margin-block:2px;white-space:normal}
+.digital-thread .dt-entry+.dt-entry{margin-top:8px}
+.digital-thread .dt-assignment,.digital-thread .dt-faces{font-size:14px;font-variant-numeric:tabular-nums;margin-top:1px}
+.digital-thread .dt-inspection{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 8px;margin-top:3px;font-size:13px}
+.digital-thread .dt-source{display:flex;flex-wrap:wrap;gap:3px 14px;color:var(--muted);font-size:12px;margin:7px 0}
+.digital-thread .dt-details{border:1px solid var(--line);border-radius:var(--radius-control,8px);padding:8px 11px;margin:8px 0}
+.digital-thread .dt-details section{margin-top:10px;font-size:13px}
+.digital-thread .dt-details h4{margin:0;color:var(--sea)}
+.digital-thread .dt-details ul{margin:6px 0;padding-left:17px}
+.digital-thread .dt-details span{display:block;color:var(--muted);white-space:pre-line}
+.digital-thread .dt-status{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+@media(min-width:861px){
+  .digital-thread .dt-workspace.with-pair{grid-template-columns:var(--detail-columns);grid-template-areas:"projection model" "records records"}
+  .digital-thread .with-pair .dt-projection{grid-area:projection}
+  .digital-thread .with-pair .dt-model{grid-area:model}
+  .digital-thread .with-pair .dt-records{grid-area:records}
+  .digital-thread .with-pair :is(.part-3d,.part-diagram){height:100%}
+}
+@media(max-width:580px){.digital-thread{--detail-columns:minmax(0,1fr)}}
+</style><section class="panel digital-thread" id="chain">
+<div class="panel-heading"><h2>Требования и операции</h2><span class="dt-status">NP-01_Требования.csv</span></div>
+<div class="dt-toolbar" hidden>
+<div class="dt-field"><label for="thread-element">Элемент детали</label><select class="dt-element" id="thread-element"><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="E01">E01</option><option value="P01">P01</option><option value="H01">H01</option><option value="H02">H02</option><option value="H03">H03</option><option value="H04" selected>H04</option><option value="S01">S01</option></select></div>
+<div class="dt-field"><label for="thread-requirement">Требование</label><select class="dt-requirement" id="thread-requirement"><option value="0" data-element="A">RQ-01 · Обозначение базы</option><option value="1" data-element="A">RQ-04 · Плоскостность макс</option><option value="2" data-element="A">RQ-05 · Ra макс</option><option value="3" data-element="B">RQ-02 · Обозначение базы</option><option value="4" data-element="C">RQ-03 · Обозначение базы</option><option value="5" data-element="E01">RQ-06 · Габарит X</option><option value="6" data-element="E01">RQ-07 · Габарит Y</option><option value="7" data-element="E01">RQ-08 · Толщина Z</option><option value="8" data-element="P01">RQ-09 · Ширина X</option><option value="9" data-element="P01">RQ-10 · Длина Y</option><option value="10" data-element="P01">RQ-11 · Глубина от верха</option><option value="11" data-element="P01">RQ-12 · X центра</option><option value="12" data-element="P01">RQ-13 · Y центра</option><option value="13" data-element="P01">RQ-14 · Радиус скруглений</option><option value="14" data-element="P01">RQ-15 · Ra макс</option><option value="15" data-element="H01">RQ-16 · Диаметр</option><option value="16" data-element="H01">RQ-17 · X оси</option><option value="17" data-element="H01">RQ-18 · Y оси</option><option value="18" data-element="H02">RQ-19 · Диаметр</option><option value="19" data-element="H02">RQ-20 · X оси</option><option value="20" data-element="H02">RQ-21 · Y оси</option><option value="21" data-element="H03">RQ-22 · Диаметр</option><option value="22" data-element="H03">RQ-23 · X оси</option><option value="23" data-element="H03">RQ-24 · Y оси</option><option value="24" data-element="H04" selected>RQ-25 · Диаметр</option><option value="25" data-element="H04">RQ-26 · X оси</option><option value="26" data-element="H04">RQ-27 · Y оси</option><option value="27" data-element="H04">RQ-28 · Ra макс</option><option value="28" data-element="S01">RQ-29 · Ширина от Xmax</option><option value="29" data-element="S01">RQ-30 · Глубина от верха</option></select></div></div>
+<noscript><p class="fine">Для выбора элемента включите JavaScript.</p></noscript>
+<span class="dt-current" role="status"></span>
+<div class="dt-workspace with-pair">
+<div class="dt-projection" id="top-view">
+<style>
+.part-diagram{--pd-bg:var(--diagram-bg,#163831);--pd-accent:var(--diagram-accent,#8de3be);--pd-ink:var(--diagram-ink,#f1f8f3);--pd-muted:var(--diagram-muted,#a9c2b9);--pd-line:var(--diagram-line,#527269);color:var(--pd-ink);background:var(--pd-bg);border-radius:var(--radius-panel,16px);margin:0;min-width:0;overflow:hidden;padding:clamp(12px,3vw,23px);container:part-diagram / inline-size;font-family:var(--sans,system-ui);font-variant-numeric:tabular-nums}
+.part-diagram :where(p,ul){margin:0}
+.part-diagram .pd-caption{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:650}
+.part-diagram .pd-size{color:var(--pd-muted);font-size:12px;font-weight:500;white-space:nowrap}
+.part-diagram .pd-body{display:grid;align-items:start;gap:12px}
+.part-diagram .pd-drawing{display:block;width:100%;height:auto;max-height:360px;overflow:visible}
+.part-diagram[data-shared-picker]{padding:clamp(12px,1.8vw,18px)}
+.part-diagram[data-shared-picker] .pd-drawing{height:var(--viewer-plot-height,clamp(180px,22vw,270px));max-height:none}
+.part-diagram[data-shared-picker] .pd-choices{margin-bottom:8px}
+.part-diagram .pd-grid{fill:none;stroke:var(--pd-line);stroke-width:.4;opacity:.5}
+.part-diagram .pd-plate{fill:var(--pd-line);fill-opacity:.19;stroke:var(--pd-muted);stroke-width:1}
+.part-diagram .pd-rim{fill:var(--pd-bg);stroke:var(--pd-muted);stroke-width:1.2}
+.part-diagram .pd-pocket{fill:var(--pd-line);fill-opacity:.35}
+.part-diagram .pd-step{fill:none;stroke:var(--pd-muted);stroke-width:1.3}
+.part-diagram .pd-hidden-edge{fill:none;stroke:var(--pd-muted);stroke-width:1.2;stroke-dasharray:3 2;pointer-events:stroke}
+.part-diagram .pd-dimension{fill:none;stroke:var(--pd-line);stroke-width:1}
+.part-diagram .pd-label{fill:var(--pd-muted);font-size:10px;font-weight:600}
+.part-diagram .pd-feature{cursor:pointer}
+.part-diagram .pd-hit{fill:transparent;stroke:none}
+.part-diagram .pd-cross{fill:none;stroke:var(--pd-muted);stroke-width:.6;stroke-dasharray:3 2}
+.part-diagram .pd-feature:is(:hover,.pd-selected) :is(.pd-rim,.pd-cross,.pd-step,.pd-hidden-edge){stroke:var(--pd-accent)}
+.part-diagram .pd-feature:is(:hover,.pd-selected) .pd-label{fill:var(--pd-accent)}
+.part-diagram .pd-selected :is(.pd-rim,.pd-step,.pd-hidden-edge){stroke-width:2}
+.part-diagram .pd-selected .pd-pocket{fill:var(--pd-accent);fill-opacity:.13}
+.part-diagram .pd-choices{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 12px}
+.part-diagram .pd-choice{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:4px 9px;border:1px solid var(--pd-line);border-radius:var(--radius-control,8px);color:var(--pd-ink);background:transparent;font:600 13px/1.2 var(--sans,system-ui);cursor:pointer}
+.part-diagram .pd-choice:hover,.part-diagram .pd-choice[aria-pressed="true"]{border-color:var(--pd-accent);color:var(--pd-accent)}
+.part-diagram .pd-choice:focus-visible{outline:2px solid var(--pd-accent);outline-offset:3px}
+.part-diagram .pd-detail{padding-top:10px;border-top:1px solid var(--pd-line);min-width:0}
+.part-diagram .pd-detail[hidden]{display:none}
+.part-diagram .pd-detail p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 8px;align-items:baseline;color:var(--pd-accent);font-size:13px;font-weight:650}
+.part-diagram .pd-op,.part-diagram .pd-step-ids{color:var(--pd-muted);font-size:11px;line-height:1.45}
+.part-diagram .pd-detail ul{list-style:none;padding:0}
+.part-diagram .pd-detail .pd-values{display:flex;flex-wrap:wrap;gap:4px;padding-top:6px}
+.part-diagram .pd-values li{padding:3px 6px;border-radius:4px;background:color-mix(in srgb,var(--pd-line) 31%,transparent);font-size:11px;line-height:1.35}
+.part-diagram .pd-step-ids{display:block;padding:6px 0;overflow-wrap:anywhere}
+.part-diagram .pd-detail .pd-limits-label{display:flex;justify-content:space-between;gap:8px;padding:5px 0 1px;border-top:1px solid var(--pd-line);color:var(--pd-muted);font-size:10px;line-height:1.35}
+.part-diagram .pd-limits li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;padding:4px 0;font-size:12px;line-height:1.27}
+.part-diagram .pd-limits li+li{border-top:1px solid color-mix(in srgb,var(--pd-line) 47%,transparent)}
+.part-diagram .pd-limits small{display:block;color:var(--pd-muted);font-size:10px;line-height:1.4}
+.part-diagram .pd-limits strong{font-size:11px;font-weight:650;line-height:1.3;text-align:right}
+.part-diagram .pd-detail .pd-legacy-dims{font-size:12px;line-height:1.6;padding-top:6px}
+.part-diagram .pd-measurements,.part-diagram .pd-unmapped{color:var(--pd-muted);font-size:12px;line-height:1.45}
+.part-diagram .pd-measurements{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:13px;color:var(--pd-ink)}
+.part-diagram .pd-measurements li+li{border-inline-start:1px solid var(--pd-line);padding-inline-start:10px}
+.part-diagram .pd-unmapped{border-top:1px solid var(--pd-line);padding-top:10px;overflow-wrap:anywhere}
+@container part-diagram (min-width:660px){.part-diagram:not([data-shared-picker]) .pd-body{grid-template-columns:minmax(0,1.65fr) minmax(260px,1fr);align-items:center;gap:24px}}
+</style>
+<figure class="part-diagram" data-shared-picker><figcaption class="pd-caption">Вид сверху по STEP<span class="pd-size">104 × 68 × 16 мм</span></figcaption><div class="pd-body"><svg class="pd-drawing" viewBox="0 0 404 226" role="img" aria-labelledby="pd-title pd-description"><title id="pd-title">NP-01, проекция XY</title><desc id="pd-description">Контур детали и выбранные элементы STEP. Точное отверстие H04.</desc><line x1="0" y1="0" x2="404" y2="0" class="pd-grid"/><line x1="0" y1="12" x2="404" y2="12" class="pd-grid"/><line x1="0" y1="24" x2="404" y2="24" class="pd-grid"/><line x1="0" y1="36" x2="404" y2="36" class="pd-grid"/><line x1="0" y1="48" x2="404" y2="48" class="pd-grid"/><line x1="0" y1="60" x2="404" y2="60" class="pd-grid"/><line x1="0" y1="72" x2="404" y2="72" class="pd-grid"/><line x1="0" y1="84" x2="404" y2="84" class="pd-grid"/><line x1="0" y1="96" x2="404" y2="96" class="pd-grid"/><line x1="0" y1="108" x2="404" y2="108" class="pd-grid"/><line x1="0" y1="120" x2="404" y2="120" class="pd-grid"/><line x1="0" y1="132" x2="404" y2="132" class="pd-grid"/><line x1="0" y1="144" x2="404" y2="144" class="pd-grid"/><line x1="0" y1="156" x2="404" y2="156" class="pd-grid"/><line x1="0" y1="168" x2="404" y2="168" class="pd-grid"/><line x1="0" y1="180" x2="404" y2="180" class="pd-grid"/><line x1="0" y1="192" x2="404" y2="192" class="pd-grid"/><line x1="0" y1="204" x2="404" y2="204" class="pd-grid"/><line x1="0" y1="216" x2="404" y2="216" class="pd-grid"/><line x1="0" y1="0" x2="0" y2="226" class="pd-grid"/><line x1="12" y1="0" x2="12" y2="226" class="pd-grid"/><line x1="24" y1="0" x2="24" y2="226" class="pd-grid"/><line x1="36" y1="0" x2="36" y2="226" class="pd-grid"/><line x1="48" y1="0" x2="48" y2="226" class="pd-grid"/><line x1="60" y1="0" x2="60" y2="226" class="pd-grid"/><line x1="72" y1="0" x2="72" y2="226" class="pd-grid"/><line x1="84" y1="0" x2="84" y2="226" class="pd-grid"/><line x1="96" y1="0" x2="96" y2="226" class="pd-grid"/><line x1="108" y1="0" x2="108" y2="226" class="pd-grid"/><line x1="120" y1="0" x2="120" y2="226" class="pd-grid"/><line x1="132" y1="0" x2="132" y2="226" class="pd-grid"/><line x1="144" y1="0" x2="144" y2="226" class="pd-grid"/><line x1="156" y1="0" x2="156" y2="226" class="pd-grid"/><line x1="168" y1="0" x2="168" y2="226" class="pd-grid"/><line x1="180" y1="0" x2="180" y2="226" class="pd-grid"/><line x1="192" y1="0" x2="192" y2="226" class="pd-grid"/><line x1="204" y1="0" x2="204" y2="226" class="pd-grid"/><line x1="216" y1="0" x2="216" y2="226" class="pd-grid"/><line x1="228" y1="0" x2="228" y2="226" class="pd-grid"/><line x1="240" y1="0" x2="240" y2="226" class="pd-grid"/><line x1="252" y1="0" x2="252" y2="226" class="pd-grid"/><line x1="264" y1="0" x2="264" y2="226" class="pd-grid"/><line x1="276" y1="0" x2="276" y2="226" class="pd-grid"/><line x1="288" y1="0" x2="288" y2="226" class="pd-grid"/><line x1="300" y1="0" x2="300" y2="226" class="pd-grid"/><line x1="312" y1="0" x2="312" y2="226" class="pd-grid"/><line x1="324" y1="0" x2="324" y2="226" class="pd-grid"/><line x1="336" y1="0" x2="336" y2="226" class="pd-grid"/><line x1="348" y1="0" x2="348" y2="226" class="pd-grid"/><line x1="360" y1="0" x2="360" y2="226" class="pd-grid"/><line x1="372" y1="0" x2="372" y2="226" class="pd-grid"/><line x1="384" y1="0" x2="384" y2="226" class="pd-grid"/><line x1="396" y1="0" x2="396" y2="226" class="pd-grid"/><rect x="95.588" y="23" width="250.824" height="164" class="pd-plate"/><line x1="95.588" y1="192" x2="95.588" y2="212" class="pd-dimension"/><line x1="346.412" y1="192" x2="346.412" y2="212" class="pd-dimension"/><line x1="95.588" y1="208" x2="346.412" y2="208" class="pd-dimension"/><line x1="67.588" y1="23" x2="90.588" y2="23" class="pd-dimension"/><line x1="67.588" y1="187" x2="90.588" y2="187" class="pd-dimension"/><line x1="71.588" y1="23" x2="71.588" y2="187" class="pd-dimension"/><text x="221" y="221" text-anchor="middle" class="pd-label">104 мм · X</text><text x="60.588" y="105" text-anchor="middle" class="pd-label">68</text><text x="60.588" y="118" text-anchor="middle" class="pd-label">мм · Y</text><g class="pd-feature" data-pd-key="0" data-pd-element="H01"><title>H01</title><line x1="121.218" y1="158.059" x2="147.135" y2="158.059" class="pd-cross"/><line x1="134.176" y1="145.1" x2="134.176" y2="171.018" class="pd-cross"/><circle cx="134.176" cy="158.059" r="7.959" class="pd-rim"/><circle cx="134.176" cy="158.059" r="12" class="pd-hit"/><text x="134.176" y="143.1" text-anchor="middle" class="pd-label">H01</text></g><g class="pd-feature" data-pd-key="1" data-pd-element="H02"><title>H02</title><line x1="294.865" y1="158.059" x2="320.782" y2="158.059" class="pd-cross"/><line x1="307.824" y1="145.1" x2="307.824" y2="171.018" class="pd-cross"/><circle cx="307.824" cy="158.059" r="7.959" class="pd-rim"/><circle cx="307.824" cy="158.059" r="12" class="pd-hit"/><text x="307.824" y="143.1" text-anchor="middle" class="pd-label">H02</text></g><g class="pd-feature" data-pd-key="2" data-pd-element="H03"><title>H03</title><line x1="121.218" y1="51.941" x2="147.135" y2="51.941" class="pd-cross"/><line x1="134.176" y1="38.982" x2="134.176" y2="64.9" class="pd-cross"/><circle cx="134.176" cy="51.941" r="7.959" class="pd-rim"/><circle cx="134.176" cy="51.941" r="12" class="pd-hit"/><text x="134.176" y="36.982" text-anchor="middle" class="pd-label">H03</text></g><g class="pd-feature pd-selected" data-pd-key="3" data-pd-element="H04"><title>H04</title><line x1="290.765" y1="51.941" x2="324.882" y2="51.941" class="pd-cross"/><line x1="307.824" y1="34.882" x2="307.824" y2="69" class="pd-cross"/><circle cx="307.824" cy="51.941" r="12.059" class="pd-rim"/><circle cx="307.824" cy="51.941" r="16.059" class="pd-hit"/><text x="307.824" y="32.882" text-anchor="middle" class="pd-label">H04</text></g><g class="pd-feature" data-pd-key="4" data-pd-element="P01"><title>Карман</title><rect x="160.706" y="73.647" width="110.941" height="57.882" rx="12.059" class="pd-rim pd-pocket"/><text x="216.176" y="105.588" text-anchor="middle" class="pd-label">P01</text></g><g class="pd-feature" data-pd-key="5" data-pd-element="S01"><title>Уступ</title><line x1="331.941" y1="23" x2="331.941" y2="187" class="pd-step"/><rect x="327.941" y="23" width="8" height="164" class="pd-hit"/><text x="328.941" y="19" text-anchor="end" class="pd-label">S01</text></g></svg><div><div class="pd-choices" role="group" aria-label="Элементы STEP"><button type="button" class="pd-choice" data-pd-key="0" data-pd-element="H01" aria-pressed="false">H01</button><button type="button" class="pd-choice" data-pd-key="1" data-pd-element="H02" aria-pressed="false">H02</button><button type="button" class="pd-choice" data-pd-key="2" data-pd-element="H03" aria-pressed="false">H03</button><button type="button" class="pd-choice" data-pd-key="3" data-pd-element="H04" aria-pressed="true">H04</button><button type="button" class="pd-choice" data-pd-key="4" data-pd-element="P01" aria-pressed="false">Карман</button><button type="button" class="pd-choice" data-pd-key="5" data-pd-element="S01" aria-pressed="false">Уступ</button></div><div aria-live="polite" aria-atomic="true"><div class="pd-detail" data-pd-key="0" hidden><ul class="pd-measurements" aria-label="Размеры элемента по STEP"><li>Ø 6,6 мм</li><li>Ось X 16 / Y 12 мм</li></ul></div><div class="pd-detail" data-pd-key="1" hidden><ul class="pd-measurements" aria-label="Размеры элемента по STEP"><li>Ø 6,6 мм</li><li>Ось X 88 / Y 12 мм</li></ul></div><div class="pd-detail" data-pd-key="2" hidden><ul class="pd-measurements" aria-label="Размеры элемента по STEP"><li>Ø 6,6 мм</li><li>Ось X 16 / Y 56 мм</li></ul></div><div class="pd-detail" data-pd-key="3"><ul class="pd-measurements" aria-label="Размеры элемента по STEP"><li>Ø 10 мм</li><li>Ось X 88 / Y 56 мм</li></ul></div><div class="pd-detail" data-pd-key="4" hidden><ul class="pd-measurements" aria-label="Размеры элемента по STEP"><li>46 × 24 мм</li><li>Глубина 5 мм</li><li>Дно Z 11 мм</li><li>Центр X 50 / Y 35 мм</li><li>R5 мм</li></ul></div><div class="pd-detail" data-pd-key="5" hidden><ul class="pd-measurements" aria-label="Размеры элемента по STEP"><li>Ширина 6 мм</li><li>Глубина 2 мм</li><li>Стенка X 98 мм</li></ul></div><p class="pd-unmapped" hidden></p></div></div></div></figure>
+<script>
+(() => {
+    const diagram = document.currentScript.previousElementSibling;
+    const choices = [...diagram.querySelectorAll('.pd-choice')];
+    const drawing = [...diagram.querySelectorAll('.pd-feature')];
+    const details = [...diagram.querySelectorAll('.pd-detail')];
+    const unmapped = diagram.querySelector('.pd-unmapped');
+    const sharedPicker = diagram.hasAttribute('data-shared-picker');
+    function select(element) {
+        const feature = choices.find(button => button.dataset.pdElement === element)?.dataset.pdKey;
+        choices.forEach(button => button.setAttribute('aria-pressed', button.dataset.pdKey === feature));
+        drawing.forEach(mark => mark.classList.toggle('pd-selected', mark.dataset.pdKey === feature));
+        details.forEach(panel => panel.hidden = panel.dataset.pdKey !== feature);
+        if (unmapped) {
+            unmapped.hidden = !element || feature !== undefined;
+            unmapped.textContent = unmapped.hidden ? '' : `${element} · элемент не показан на виде сверху`;
+        }
+    }
+    function publish(element) {
+        diagram.dispatchEvent(new CustomEvent('feature-picked', { bubbles: true, detail: element }));
+    }
+    diagram.addEventListener('click', event => {
+        const target = event.target.closest('.pd-choice, .pd-feature');
+        if (target) {
+            publish(target.dataset.pdElement);
+        }
+    });
+    document.addEventListener('feature-picked', event => {
+        if (typeof event.detail === 'string') select(event.detail);
+    });
+    if (!sharedPicker) {
+        document.addEventListener('DOMContentLoaded', () => {
+            const active = choices.find(button => button.getAttribute('aria-pressed') === 'true');
+            if (active) publish(active.dataset.pdElement);
+        }, {once:true});
+    }
+})();
+</script>
+</div><div class="dt-records"><div class="dt-record" data-thread-row="0" data-thread-element="A" hidden><dl class="dt-trace"><div><dt>Требование</dt><dd><strong>RQ-01 · Обозначение базы</strong><span>A</span></dd></div><div><dt>Геометрия STEP</dt><dd><strong class="dt-faces">#789</strong><span>плоскость A на нулевой отметке</span></dd></div><div><dt>Операции элемента</dt><dd><div class="dt-entry"><strong><a href="#operation-010-OP10">010 / OP10</a></strong> <span class="tag alert">Остановлено</span><span>Подготовка базовых плоскостей</span><p class="dt-assignment">Рабочее место не назначено</p></div></dd></div><div><dt>Техконтроль</dt><dd><strong>INS-03 · A</strong><span>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</span><p class="dt-inspection"><a href="#inspection-0">ОК-ТК-090</a><span class="tag alert">Ожидает</span></p></dd></div></dl><p class="dt-source"><span>Нижняя плоскость z=0</span><span>Z 0 мм</span><span>База исходных размеров. На учебной модели A — плоскость.</span></p><details class="dt-details"><summary>Переходы, оснастка и режимы</summary><section><h4>010 / OP10 · Рабочее место не назначено</h4><span>Установ 1: подкладки FX01, вывести A. Установ 2: опереться на обработанную A и вывести противоположную плоскость.</span><span>Способ выполнить OP10 не обоснован. M01: исключён по A10_03; M02: исключён по A10_03</span><ul></ul></section></details></div><div class="dt-record" data-thread-row="1" data-thread-element="A" hidden><dl class="dt-trace"><div><dt>Требование</dt><dd><strong>RQ-04 · Плоскостность макс</strong><span>≤ 0,1 мм</span></dd></div><div><dt>Геометрия STEP</dt><dd><strong class="dt-faces">#789</strong><span>плоскость A на нулевой отметке</span></dd></div><div><dt>Операции элемента</dt><dd><div class="dt-entry"><strong><a href="#operation-010-OP10">010 / OP10</a></strong> <span class="tag alert">Остановлено</span><span>Подготовка базовых плоскостей</span><p class="dt-assignment">Рабочее место не назначено</p></div></dd></div><div><dt>Техконтроль</dt><dd><strong>INS-03 · ≤ 0,1 мм</strong><span>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</span><p class="dt-inspection"><a href="#inspection-1">ОК-ТК-090</a><span class="tag alert">Ожидает</span></p></dd></div></dl><p class="dt-source"><span>Нижняя плоскость z=0</span><span>Z 0 мм</span><span>Предельное значение</span></p><details class="dt-details"><summary>Переходы, оснастка и режимы</summary><section><h4>010 / OP10 · Рабочее место не назначено</h4><span>Установ 1: подкладки FX01, вывести A. Установ 2: опереться на обработанную A и вывести противоположную плоскость.</span><span>Способ выполнить OP10 не обоснован. M01: исключён по A10_03; M02: исключён по A10_03</span><ul></ul></section></details></div><div class="dt-record" data-thread-row="2" data-thread-element="A" hidden><dl class="dt-trace"><div><dt>Требование</dt><dd><strong>RQ-05 · Ra макс</strong><span>≤ 3,2 мкм</span></dd></div><div><dt>Геометрия STEP</dt><dd><strong class="dt-faces">#789</strong><span>плоскость A на нулевой отметке</span></dd></div><div><dt>Операции элемента</dt><dd><div class="dt-entry"><strong><a href="#operation-010-OP10">010 / OP10</a></strong> <span class="tag alert">Остановлено</span><span>Подготовка базовых плоскостей</span><p class="dt-assignment">Рабочее место не назначено</p></div></dd></div><div><dt>Техконтроль</dt><dd><strong>INS-05 · ≤ 3,2 мкм</strong><span>Измерение Ra контактным щупом. Профилометр, Ra 0.05…10 мкм (INS-05, A06_01)</span><p class="dt-inspection"><a href="#inspection-2">ОК-ТК-090</a><span class="tag alert">Ожидает</span></p></dd></div></dl><p class="dt-source"><span>Нижняя плоскость z=0</span><span>Z 0 мм</span></p><details class="dt-details"><summary>Переходы, оснастка и режимы</summary><section><h4>010 / OP10 · Рабочее место не назначено</h4><span>Установ 1: подкладки FX01, вывести A. Установ 2: опереться на обработанную A и вывести противоположную плоскость.</span><span>Способ выполнить OP10 не обоснован. M01: исключён по A10_03; M02: исключён по A10_03</span><ul></ul></section></details></div><div class="dt-record" data-thread-row="3" data-thread-element="B" hidden><dl class="dt-trace"><div><dt>Требование</dt><dd><strong>RQ-02 · Обозначение базы</strong><span>B · базы A</span></dd></div><div><dt>Геометрия STEP</dt><dd><strong class="dt-faces">#17</strong><span>плоскость B на нулевой отметке</span></dd></div><div><dt>Операции элемента</dt><dd><div class="dt-entry"><strong><a href="#operation-020-OP20">020 / OP20</a></strong> <span class="tag alert">Ожидает</span><span>Обработка наружного контура</span><p class="dt-assignment">Рабочее место не назначено</p></div></dd></div><div><dt>Техконтроль</dt><dd><strong>INS-03 · B · базы A</strong><span>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</span><p class="dt-inspection"><a href="#inspection-3">ОК-ТК-090</a><span class="tag alert">Ожидает</span></p></dd></div></dl><p class="dt-source"><span>Боковая плоскость x=0</span><span>X 0 мм</span><span>Отсчёт координат X</span></p><details class="dt-details"><summary>Переходы, оснастка и режимы</summary><section><h4>020 / OP20 · Рабочее место не назначено</h4><span>Опора на A, ориентация по заготовке. Обработать B и C, проверить свободный доступ к внешнему контуру.</span><span>Продолжение после разблокировки OP10. Способ выполнить OP20 не обоснован. M01: исключён по A10_03; M02: исключён по A10_03</span><ul></ul></section></details></div><div class="dt-record" data-thread-row="4" data-thread-element="C" hidden><dl class="dt-trace"><div><dt>Требование</dt><dd><strong>RQ-03 · Обозначение базы</strong><span>C · базы A/B</span></dd></div><div><dt>Геометрия STEP</dt><dd><strong class="dt-faces">#137</strong><span>плоскость C на нулевой отметке</span></dd></div><div><dt>Операции элемента</dt><dd><div class="dt-entry"><strong><a href="#operation-020-OP20">020 / OP20</a></strong> <span class="tag alert">Ожидает</span><span>Обработка наружного контура</span><p class="dt-assignment">Рабочее место не назначено</p></div></dd></div><div><dt>Техконтроль</dt><dd><strong>INS-03 · C · базы A/B</strong><span>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</span><p class="dt-inspection"><a href="#inspection-4">ОК-ТК-090</a><span class="tag alert">Ожидает</span></p></dd></div></dl><p class="dt-source"><span>Боковая плоскость y=0</span><span>Y 0 мм</span><span>Отсчёт координат Y</span></p><details class="dt-details"><summary>Переходы, оснастка и режимы</summary><section><h4>020 / OP20 · Рабочее место не назначено</h4><span>Опора на A, ориентация по заготовке. Обработать B и C, проверить свободный доступ к внешнему контуру.</span><span>Продолжение после разблокировки OP10. Способ выполнить OP20 не обоснован. M01: исключён по A10_03; M02: исключён по A10_03</span><ul></ul></section></details></div><div class="dt-record" data-thread-row="5" data-thread-element="E01" hidden><dl class="dt-trace"><div><dt>Требование</dt><dd><strong>RQ-06 · Габарит X</strong><span>103,85–104,15 мм · базы B</span></dd></div><div><dt>Геометрия STEP</dt><dd><strong class="dt-faces">#17, #137, #269, #694, #789, #936</strong><span>ограничивающие плоскости STEP, [104.0, 68.0, 16.0] мм</span></dd></div><div><dt>Операции элемента</dt><dd><div class="dt-entry"><strong><a href="#operation-010-OP10">010 / OP10</a></strong> <span class="tag alert">Остановлено</span><span>Подготовка базовых плоскостей</span><p class="dt-assignment">Рабочее место не назначено</p></div><div class="dt-entry"><strong><a href="#operation-020-OP20">020 / OP20</a></strong> <span class="tag alert">Ожидает</span><span>Обработка наружного контура</span><p class="dt-assignment">Рабочее место не назначено</p></div></dd></div><div><dt>Техконтроль</dt><dd><strong>INS-01 · 103,85–104,15 мм · базы B</strong><span>Контактный обмер габарита. Штангенциркуль 0…150 мм, шаг 0.02 мм (INS-01, A06_01)</span><p class="dt-inspection"><a href="#inspection-5">ОК-ТК-090</a><span class="tag alert">Ожидает</span></p></dd></div></dl><p class="dt-source"><span>От B (x=0) до противоположной плоскости</span><span>X 104 мм</span></p><details class="dt-details"><summary>Переходы, оснастка и режимы</summary><section><h4>010 / OP10 · Рабочее место не назначено</h4><span>Установ 1: подкладки FX01, вывести A. Установ 2: опереться на обработанную A и вывести противоположную плоскость.</span><span>Способ выполнить OP10 не обоснован. M01: исключён по A10_03; M02: исключён по A10_03</span><ul></ul></section><section><h4>020 / OP20 · Рабочее место не назначено</h4><span>Опора на A, ориентация по заготовке. Обработать B и C, проверить свободный доступ к внешнему контуру.</span><span>Продолжение после разблокировки OP10. Способ выполнить OP20 не обоснован. M01: исключён по A10_03; M02: исключён по A10_03</span><ul></ul></section></details></div><div class="dt-record" data-thread-row="6" data-thread-element="E01" hidden><dl class="dt-trace"><div><dt>Требование</dt><dd><strong>RQ-07 · Габарит Y</strong><span>67,85–68,15 мм · базы C</span></dd></div><div><dt>Геометрия STEP</dt><dd><strong class="dt-faces">#17, #137, #269, #694, #789, #936</strong><span>ограничивающие плоскости STEP, [104.0, 68.0, 16.0] мм</span></dd></div><div><dt>Операции элемента</dt><dd><div class="dt-entry"><strong><a href="#operation-010-OP10">010 / OP10</a></strong> <span class="tag alert">Остановлено</span><span>Подготовка базовых плоскостей</span><p class="dt-assignment">Рабочее место не назначено</p></div><div class="dt-entry"><strong><a href="#operation-020-OP20">020 / OP20</a></strong> <span class="tag alert">Ожидает</span><span>Обработка наружного контура</span><p class="dt-assignment">Рабочее место не назначено</p></div></dd></div><div><dt>Техконтроль</dt><dd><strong>INS-01 · 67,85–68,15 мм · базы C</strong><span>Контактный обмер габарита. Штангенциркуль 0…150 мм, шаг 0.02 мм (INS-01, A06_01)</span><p class="dt-inspection"><a href="#inspection-6">ОК-ТК-090</a><span class="tag alert">Ожидает</span></p></dd></div></dl><p class="dt-source"><span>От C (y=0) до противоположной плоскости</span><span>Y 68 мм</span></p><details class="dt-details"><summary>Переходы, оснастка и режимы</summary><section><h4>010 / OP10 · Рабочее место не назначено</h4><span>Установ 1: подкладки FX01, вывести A. Установ 2: опереться на обработанную A и вывести противоположную плоскость.</span><span>Способ выполнить OP10 не обоснован. M01: исключён по A10_03; M02: исключён по A10_03</span><ul></ul></section><section><h4>020 / OP20 · Рабочее место не назначено</h4><span>Опора на A, ориентация по заготовке. Обработать B и C, проверить свободный доступ к внешнему контуру.</span><span>Продолжение после разблокировки OP10. Способ выполнить OP20 не обоснован. M01: исключён по A10_03; M02: исключён по A10_03</span><ul></ul></section></details></div><div class="dt-record" data-thread-row="7" data-thread-element="E01" hidden><dl class="dt-trace"><div><dt>Требование</dt><dd><strong>RQ-08 · Толщина Z</strong><span>15,9–16,1 мм · базы A</span></dd></div><div><dt>Геометрия STEP</dt><dd><strong class="dt-faces">#17, #137, #269, #694, #789, #936</strong><span>ограничивающие плоскости STEP, [104.0, 68.0, 16.0] мм</span></dd></div><div><dt>Операции элемента</dt><dd><div class="dt-entry"><strong><a href="#operation-010-OP10">010 / OP10</a></strong> <span class="tag alert">Остановлено</span><span>Подготовка базовых плоскостей</span><p class="dt-assignment">Рабочее место не назначено</p></div><div class="dt-entry"><strong><a href="#operation-020-OP20">020 / OP20</a></strong> <span class="tag alert">Ожидает</span><span>Обработка наружного контура</span><p class="dt-assignment">Рабочее место не назначено</p></div></dd></div><div><dt>Техконтроль</dt><dd><strong>INS-02 · 15,9–16,1 мм · базы A</strong><span>Контактный обмер толщины. Микрометр 0…25 мм, шаг 0.001 мм (INS-02, A06_01)</span><p class="dt-inspection"><a href="#inspection-7">ОК-ТК-090</a><span class="tag alert">Ожидает</span></p></dd></div></dl><p class="dt-source"><span>От A (z=0) до верхней плоскости</span><span>Z 16 мм</span></p><details class="dt-details"><summary>Переходы, оснастка и режимы</summary><section><h4>010 / OP10 · Рабочее место не назначено</h4><span>Установ 1: подкладки FX01, вывести A. Установ 2: опереться на обработанную A и вывести противоположную плоскость.</span><span>Способ выполнить OP10 не обоснован. M01: исключён по A10_03; M02: исключён по A10_03</span><ul></ul></section><section><h4>020 / OP20 · Рабочее место не назначено</h4><span>Опора на A, ориентация по заготовке. Обработать B и C, проверить свободный доступ к внешнему контуру.</span><span>Продолжение после разблокировки OP10. Способ выполнить OP20 не обоснован. M01: исключён по A10_03; M02: исключён по A10_03</span><ul></ul></section></details></div><div class="dt-record" data-thread-row="8" data-thread-element="P01" hidden><dl class="dt-trace"><div><dt>Требование</dt><dd><strong>RQ-09 · Ширина X</strong><span>45,9–46,1 мм · базы B</span></dd></div><div><dt>Геометрия STEP</dt><dd><strong class="dt-faces">#1049, #1125, #1175, #1225, #1274, #1323, #1373, #1423, #1504</strong><span>дно #1504, 4 стенки, дуги переходов [1125, 1175, 1323, 1373]</span></dd></div><div><dt>Операции элемента</dt><dd><div class="dt-entry"><strong><a href="#operation-040-OP30">040 / OP30</a></strong> <span class="tag alert">Ожидает</span><span>Обработка верхнего кармана</span><p class="dt-assignment">Рабочее место не назначено</p></div></dd></div><div><dt>Техконтроль</dt><dd><strong>INS-03 · 45,9–46,1 мм · базы B</strong><span>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</span><p class="dt-inspection"><a href="#inspection-8">ОК-ТК-090</a><span class="tag alert">Ожидает</span></p></dd></div></dl><p class="dt-source"><span>Открыт со стороны z=T. Координаты плоского дна и центра</span><span>X 50, Y 35, Z 11 мм</span></p><details class="dt-details"><summary>Переходы, оснастка и режимы</summary><section><h4>040 / OP30 · Рабочее место не назначено</h4><span>Опора A, упоры B/C, карман открыт вверх. Прижимы вне контура кармана.</span><span>Продолжение после разблокировки OP10. Способ выполнить OP30 не обоснован. M01: исключён по A10_03; M02: исключён по A10_03</span><ul></ul></section></details></div><div class="dt-record" data-thread-row="9" data-thread-element="P01" hidden><dl class="dt-trace"><div><dt>Требование</dt><dd><strong>RQ-10 · Длина Y</strong><span>23,9–24,1 мм · базы C</span></dd></div><div><dt>Геометрия STEP</dt><dd><strong class="dt-faces">#1049, #1125, #1175, #1225, #1274, #1323, #1373, #1423, #1504</strong><span>дно #1504, 4 стенки, дуги переходов [1125, 1175, 1323, 1373]</span></dd></div><div><dt>Операции элемента</dt><dd><div class="dt-entry"><strong><a href="#operation-040-OP30">040 / OP30</a></strong> <span class="tag alert">Ожидает</span><span>Обработка верхнего кармана</span><p class="dt-assignment">Рабочее место не назначено</p></div></dd></div><div><dt>Техконтроль</dt><dd><strong>INS-03 · 23,9–24,1 мм · базы C</strong><span>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</span><p class="dt-inspection"><a href="#inspection-9">ОК-ТК-090</a><span class="tag alert">Ожидает</span></p></dd></div></dl><p class="dt-source"><span>Открыт со стороны z=T. Координаты плоского дна и центра</span><span>X 50, Y 35, Z 11 мм</span></p><details class="dt-details"><summary>Переходы, оснастка и режимы</summary><section><h4>040 / OP30 · Рабочее место не назначено</h4><span>Опора A, упоры B/C, карман открыт вверх. Прижимы вне контура кармана.</span><span>Продолжение после разблокировки OP10. Способ выполнить OP30 не обоснован. M01: исключён по A10_03; M02: исключён по A10_03</span><ul></ul></section></details></div><div class="dt-record" data-thread-row="10" data-thread-element="P01" hidden><dl class="dt-trace"><div><dt>Требование</dt><dd><strong>RQ-11 · Глубина от верха</strong><span>4,9–5,1 мм · базы A</span></dd></div><div><dt>Геометрия STEP</dt><dd><strong class="dt-faces">#1049, #1125, #1175, #1225, #1274, #1323, #1373, #1423, #1504</strong><span>дно #1504, 4 стенки, дуги переходов [1125, 1175, 1323, 1373]</span></dd></div><div><dt>Операции элемента</dt><dd><div class="dt-entry"><strong><a href="#operation-040-OP30">040 / OP30</a></strong> <span class="tag alert">Ожидает</span><span>Обработка верхнего кармана</span><p class="dt-assignment">Рабочее место не назначено</p></div></dd></div><div><dt>Техконтроль</dt><dd><strong>INS-03 · 4,9–5,1 мм · базы A</strong><span>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</span><p class="dt-inspection"><a href="#inspection-10">ОК-ТК-090</a><span class="tag alert">Ожидает</span></p></dd></div></dl><p class="dt-source"><span>Открыт со стороны z=T. Координаты плоского дна и центра</span><span>X 50, Y 35, Z 11 мм</span></p><details class="dt-details"><summary>Переходы, оснастка и режимы</summary><section><h4>040 / OP30 · Рабочее место не назначено</h4><span>Опора A, упоры B/C, карман открыт вверх. Прижимы вне контура кармана.</span><span>Продолжение после разблокировки OP10. Способ выполнить OP30 не обоснован. M01: исключён по A10_03; M02: исключён по A10_03</span><ul></ul></section></details></div><div class="dt-record" data-thread-row="11" data-thread-element="P01" hidden><dl class="dt-trace"><div><dt>Требование</dt><dd><strong>RQ-12 · X центра</strong><span>49,85–50,15 мм · базы B</span></dd></div><div><dt>Геометрия STEP</dt><dd><strong class="dt-faces">#1049, #1125, #1175, #1225, #1274, #1323, #1373, #1423, #1504</strong><span>дно #1504, 4 стенки, дуги переходов [1125, 1175, 1323, 1373]</span></dd></div><div><dt>Операции элемента</dt><dd><div class="dt-entry"><strong><a href="#operation-040-OP30">040 / OP30</a></strong> <span class="tag alert">Ожидает</span><span>Обработка верхнего кармана</span><p class="dt-assignment">Рабочее место не назначено</p></div></dd></div><div><dt>Техконтроль</dt><dd><strong>INS-03 · 49,85–50,15 мм · базы B</strong><span>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</span><p class="dt-inspection"><a href="#inspection-11">ОК-ТК-090</a><span class="tag alert">Ожидает</span></p></dd></div></dl><p class="dt-source"><span>Открыт со стороны z=T. Координаты плоского дна и центра</span><span>X 50, Y 35, Z 11 мм</span></p><details class="dt-details"><summary>Переходы, оснастка и режимы</summary><section><h4>040 / OP30 · Рабочее место не назначено</h4><span>Опора A, упоры B/C, карман открыт вверх. Прижимы вне контура кармана.</span><span>Продолжение после разблокировки OP10. Способ выполнить OP30 не обоснован. M01: исключён по A10_03; M02: исключён по A10_03</span><ul></ul></section></details></div><div class="dt-record" data-thread-row="12" data-thread-element="P01" hidden><dl class="dt-trace"><div><dt>Требование</dt><dd><strong>RQ-13 · Y центра</strong><span>34,85–35,15 мм · базы C</span></dd></div><div><dt>Геометрия STEP</dt><dd><strong class="dt-faces">#1049, #1125, #1175, #1225, #1274, #1323, #1373, #1423, #1504</strong><span>дно #1504, 4 стенки, дуги переходов [1125, 1175, 1323, 1373]</span></dd></div><div><dt>Операции элемента</dt><dd><div class="dt-entry"><strong><a href="#operation-040-OP30">040 / OP30</a></strong> <span class="tag alert">Ожидает</span><span>Обработка верхнего кармана</span><p class="dt-assignment">Рабочее место не назначено</p></div></dd></div><div><dt>Техконтроль</dt><dd><strong>INS-03 · 34,85–35,15 мм · базы C</strong><span>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</span><p class="dt-inspection"><a href="#inspection-12">ОК-ТК-090</a><span class="tag alert">Ожидает</span></p></dd></div></dl><p class="dt-source"><span>Открыт со стороны z=T. Координаты плоского дна и центра</span><span>X 50, Y 35, Z 11 мм</span></p><details class="dt-details"><summary>Переходы, оснастка и режимы</summary><section><h4>040 / OP30 · Рабочее место не назначено</h4><span>Опора A, упоры B/C, карман открыт вверх. Прижимы вне контура кармана.</span><span>Продолжение после разблокировки OP10. Способ выполнить OP30 не обоснован. M01: исключён по A10_03; M02: исключён по A10_03</span><ul></ul></section></details></div><div class="dt-record" data-thread-row="13" data-thread-element="P01" hidden><dl class="dt-trace"><div><dt>Требование</dt><dd><strong>RQ-14 · Радиус скруглений</strong><span>4,8–5,2 мм</span></dd></div><div><dt>Геометрия STEP</dt><dd><strong class="dt-faces">#1049, #1125, #1175, #1225, #1274, #1323, #1373, #1423, #1504</strong><span>дно #1504, 4 стенки, дуги переходов [1125, 1175, 1323, 1373]</span></dd></div><div><dt>Операции элемента</dt><dd><div class="dt-entry"><strong><a href="#operation-040-OP30">040 / OP30</a></strong> <span class="tag alert">Ожидает</span><span>Обработка верхнего кармана</span><p class="dt-assignment">Рабочее место не назначено</p></div></dd></div><div><dt>Техконтроль</dt><dd><strong>INS-03 · 4,8–5,2 мм</strong><span>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</span><p class="dt-inspection"><a href="#inspection-13">ОК-ТК-090</a><span class="tag alert">Ожидает</span></p></dd></div></dl><p class="dt-source"><span>Открыт со стороны z=T. Координаты плоского дна и центра</span><span>X 50, Y 35, Z 11 мм</span></p><details class="dt-details"><summary>Переходы, оснастка и режимы</summary><section><h4>040 / OP30 · Рабочее место не назначено</h4><span>Опора A, упоры B/C, карман открыт вверх. Прижимы вне контура кармана.</span><span>Продолжение после разблокировки OP10. Способ выполнить OP30 не обоснован. M01: исключён по A10_03; M02: исключён по A10_03</span><ul></ul></section></details></div><div class="dt-record" data-thread-row="14" data-thread-element="P01" hidden><dl class="dt-trace"><div><dt>Требование</dt><dd><strong>RQ-15 · Ra макс</strong><span>≤ 3,2 мкм</span></dd></div><div><dt>Геометрия STEP</dt><dd><strong class="dt-faces">#1049, #1125, #1175, #1225, #1274, #1323, #1373, #1423, #1504</strong><span>дно #1504, 4 стенки, дуги переходов [1125, 1175, 1323, 1373]</span></dd></div><div><dt>Операции элемента</dt><dd><div class="dt-entry"><strong><a href="#operation-040-OP30">040 / OP30</a></strong> <span class="tag alert">Ожидает</span><span>Обработка верхнего кармана</span><p class="dt-assignment">Рабочее место не назначено</p></div></dd></div><div><dt>Техконтроль</dt><dd><strong>INS-05 · ≤ 3,2 мкм</strong><span>Измерение Ra контактным щупом. Профилометр, Ra 0.05…10 мкм (INS-05, A06_01)</span><p class="dt-inspection"><a href="#inspection-14">ОК-ТК-090</a><span class="tag alert">Ожидает</span></p></dd></div></dl><p class="dt-source"><span>Дно кармана</span><span>X 50, Y 35, Z 11 мм</span></p><details class="dt-details"><summary>Переходы, оснастка и режимы</summary><section><h4>040 / OP30 · Рабочее место не назначено</h4><span>Опора A, упоры B/C, карман открыт вверх. Прижимы вне контура кармана.</span><span>Продолжение после разблокировки OP10. Способ выполнить OP30 не обоснован. M01: исключён по A10_03; M02: исключён по A10_03</span><ul></ul></section></details></div><div class="dt-record" data-thread-row="15" data-thread-element="H01" hidden><dl class="dt-trace"><div><dt>Требование</dt><dd><strong>RQ-16 · Диаметр</strong><span>6,5–6,7 мм</span></dd></div><div><dt>Геометрия STEP</dt><dd><strong class="dt-faces">#995</strong><span>ось (16; 12), Ø6.6, грани по кромкам [269, 789]</span></dd></div><div><dt>Операции элемента</dt><dd><div class="dt-entry"><strong><a href="#operation-050-OP40">050 / OP40</a></strong> <span class="tag alert">Ожидает</span><span>Обработка отверстий Ø6.6</span><p class="dt-assignment">Рабочее место не назначено</p></div></dd></div><div><dt>Техконтроль</dt><dd><strong>INS-03 · 6,5–6,7 мм</strong><span>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</span><p class="dt-inspection"><a href="#inspection-15">ОК-ТК-090</a><span class="tag alert">Ожидает</span></p></dd></div></dl><p class="dt-source"><span>Ось параллельна Z. Координаты центра на верхней плоскости</span><span>X 16, Y 12, Z 16 мм</span></p><details class="dt-details"><summary>Переходы, оснастка и режимы</summary><section><h4>050 / OP40 · Рабочее место не назначено</h4><span>Опора A, упоры B/C. Ось инструмента параллельна Z, обеспечить свободный выход сверла.</span><span>Продолжение после разблокировки OP10. Доступность, A05 и A06 подтверждены. Сравнение риска среди допустимых: M03 0.60%.</span><ul></ul></section></details></div><div class="dt-record" data-thread-row="16" data-thread-element="H01" hidden><dl class="dt-trace"><div><dt>Требование</dt><dd><strong>RQ-17 · X оси</strong><span>15,85–16,15 мм · базы B</span></dd></div><div><dt>Геометрия STEP</dt><dd><strong class="dt-faces">#995</strong><span>ось (16; 12), Ø6.6, грани по кромкам [269, 789]</span></dd></div><div><dt>Операции элемента</dt><dd><div class="dt-entry"><strong><a href="#operation-050-OP40">050 / OP40</a></strong> <span class="tag alert">Ожидает</span><span>Обработка отверстий Ø6.6</span><p class="dt-assignment">Рабочее место не назначено</p></div></dd></div><div><dt>Техконтроль</dt><dd><strong>INS-03 · 15,85–16,15 мм · базы B</strong><span>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</span><p class="dt-inspection"><a href="#inspection-16">ОК-ТК-090</a><span class="tag alert">Ожидает</span></p></dd></div></dl><p class="dt-source"><span>Ось параллельна Z. Координаты центра на верхней плоскости</span><span>X 16, Y 12, Z 16 мм</span></p><details class="dt-details"><summary>Переходы, оснастка и режимы</summary><section><h4>050 / OP40 · Рабочее место не назначено</h4><span>Опора A, упоры B/C. Ось инструмента параллельна Z, обеспечить свободный выход сверла.</span><span>Продолжение после разблокировки OP10. Доступность, A05 и A06 подтверждены. Сравнение риска среди допустимых: M03 0.60%.</span><ul></ul></section></details></div><div class="dt-record" data-thread-row="17" data-thread-element="H01" hidden><dl class="dt-trace"><div><dt>Требование</dt><dd><strong>RQ-18 · Y оси</strong><span>11,85–12,15 мм · базы C</span></dd></div><div><dt>Геометрия STEP</dt><dd><strong class="dt-faces">#995</strong><span>ось (16; 12), Ø6.6, грани по кромкам [269, 789]</span></dd></div><div><dt>Операции элемента</dt><dd><div class="dt-entry"><strong><a href="#operation-050-OP40">050 / OP40</a></strong> <span class="tag alert">Ожидает</span><span>Обработка отверстий Ø6.6</span><p class="dt-assignment">Рабочее место не назначено</p></div></dd></div><div><dt>Техконтроль</dt><dd><strong>INS-03 · 11,85–12,15 мм · базы C</strong><span>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</span><p class="dt-inspection"><a href="#inspection-17">ОК-ТК-090</a><span class="tag alert">Ожидает</span></p></dd></div></dl><p class="dt-source"><span>Ось параллельна Z. Координаты центра на верхней плоскости</span><span>X 16, Y 12, Z 16 мм</span></p><details class="dt-details"><summary>Переходы, оснастка и режимы</summary><section><h4>050 / OP40 · Рабочее место не назначено</h4><span>Опора A, упоры B/C. Ось инструмента параллельна Z, обеспечить свободный выход сверла.</span><span>Продолжение после разблокировки OP10. Доступность, A05 и A06 подтверждены. Сравнение риска среди допустимых: M03 0.60%.</span><ul></ul></section></details></div><div class="dt-record" data-thread-row="18" data-thread-element="H02" hidden><dl class="dt-trace"><div><dt>Требование</dt><dd><strong>RQ-19 · Диаметр</strong><span>6,5–6,7 мм</span></dd></div><div><dt>Геометрия STEP</dt><dd><strong class="dt-faces">#1022</strong><span>ось (88; 12), Ø6.6, грани по кромкам [269, 789]</span></dd></div><div><dt>Операции элемента</dt><dd><div class="dt-entry"><strong><a href="#operation-050-OP40">050 / OP40</a></strong> <span class="tag alert">Ожидает</span><span>Обработка отверстий Ø6.6</span><p class="dt-assignment">Рабочее место не назначено</p></div></dd></div><div><dt>Техконтроль</dt><dd><strong>INS-03 · 6,5–6,7 мм</strong><span>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</span><p class="dt-inspection"><a href="#inspection-18">ОК-ТК-090</a><span class="tag alert">Ожидает</span></p></dd></div></dl><p class="dt-source"><span>Ось параллельна Z. Координаты центра на верхней плоскости</span><span>X 88, Y 12, Z 16 мм</span></p><details class="dt-details"><summary>Переходы, оснастка и режимы</summary><section><h4>050 / OP40 · Рабочее место не назначено</h4><span>Опора A, упоры B/C. Ось инструмента параллельна Z, обеспечить свободный выход сверла.</span><span>Продолжение после разблокировки OP10. Доступность, A05 и A06 подтверждены. Сравнение риска среди допустимых: M03 0.60%.</span><ul></ul></section></details></div><div class="dt-record" data-thread-row="19" data-thread-element="H02" hidden><dl class="dt-trace"><div><dt>Требование</dt><dd><strong>RQ-20 · X оси</strong><span>87,85–88,15 мм · базы B</span></dd></div><div><dt>Геометрия STEP</dt><dd><strong class="dt-faces">#1022</strong><span>ось (88; 12), Ø6.6, грани по кромкам [269, 789]</span></dd></div><div><dt>Операции элемента</dt><dd><div class="dt-entry"><strong><a href="#operation-050-OP40">050 / OP40</a></strong> <span class="tag alert">Ожидает</span><span>Обработка отверстий Ø6.6</span><p class="dt-assignment">Рабочее место не назначено</p></div></dd></div><div><dt>Техконтроль</dt><dd><strong>INS-03 · 87,85–88,15 мм · базы B</strong><span>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</span><p class="dt-inspection"><a href="#inspection-19">ОК-ТК-090</a><span class="tag alert">Ожидает</span></p></dd></div></dl><p class="dt-source"><span>Ось параллельна Z. Координаты центра на верхней плоскости</span><span>X 88, Y 12, Z 16 мм</span></p><details class="dt-details"><summary>Переходы, оснастка и режимы</summary><section><h4>050 / OP40 · Рабочее место не назначено</h4><span>Опора A, упоры B/C. Ось инструмента параллельна Z, обеспечить свободный выход сверла.</span><span>Продолжение после разблокировки OP10. Доступность, A05 и A06 подтверждены. Сравнение риска среди допустимых: M03 0.60%.</span><ul></ul></section></details></div><div class="dt-record" data-thread-row="20" data-thread-element="H02" hidden><dl class="dt-trace"><div><dt>Требование</dt><dd><strong>RQ-21 · Y оси</strong><span>11,85–12,15 мм · базы C</span></dd></div><div><dt>Геометрия STEP</dt><dd><strong class="dt-faces">#1022</strong><span>ось (88; 12), Ø6.6, грани по кромкам [269, 789]</span></dd></div><div><dt>Операции элемента</dt><dd><div class="dt-entry"><strong><a href="#operation-050-OP40">050 / OP40</a></strong> <span class="tag alert">Ожидает</span><span>Обработка отверстий Ø6.6</span><p class="dt-assignment">Рабочее место не назначено</p></div></dd></div><div><dt>Техконтроль</dt><dd><strong>INS-03 · 11,85–12,15 мм · базы C</strong><span>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</span><p class="dt-inspection"><a href="#inspection-20">ОК-ТК-090</a><span class="tag alert">Ожидает</span></p></dd></div></dl><p class="dt-source"><span>Ось параллельна Z. Координаты центра на верхней плоскости</span><span>X 88, Y 12, Z 16 мм</span></p><details class="dt-details"><summary>Переходы, оснастка и режимы</summary><section><h4>050 / OP40 · Рабочее место не назначено</h4><span>Опора A, упоры B/C. Ось инструмента параллельна Z, обеспечить свободный выход сверла.</span><span>Продолжение после разблокировки OP10. Доступность, A05 и A06 подтверждены. Сравнение риска среди допустимых: M03 0.60%.</span><ul></ul></section></details></div><div class="dt-record" data-thread-row="21" data-thread-element="H03" hidden><dl class="dt-trace"><div><dt>Требование</dt><dd><strong>RQ-22 · Диаметр</strong><span>6,5–6,7 мм</span></dd></div><div><dt>Геометрия STEP</dt><dd><strong class="dt-faces">#1450</strong><span>ось (16; 56), Ø6.6, грани по кромкам [269, 789]</span></dd></div><div><dt>Операции элемента</dt><dd><div class="dt-entry"><strong><a href="#operation-050-OP40">050 / OP40</a></strong> <span class="tag alert">Ожидает</span><span>Обработка отверстий Ø6.6</span><p class="dt-assignment">Рабочее место не назначено</p></div></dd></div><div><dt>Техконтроль</dt><dd><strong>INS-03 · 6,5–6,7 мм</strong><span>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</span><p class="dt-inspection"><a href="#inspection-21">ОК-ТК-090</a><span class="tag alert">Ожидает</span></p></dd></div></dl><p class="dt-source"><span>Ось параллельна Z. Координаты центра на верхней плоскости</span><span>X 16, Y 56, Z 16 мм</span></p><details class="dt-details"><summary>Переходы, оснастка и режимы</summary><section><h4>050 / OP40 · Рабочее место не назначено</h4><span>Опора A, упоры B/C. Ось инструмента параллельна Z, обеспечить свободный выход сверла.</span><span>Продолжение после разблокировки OP10. Доступность, A05 и A06 подтверждены. Сравнение риска среди допустимых: M03 0.60%.</span><ul></ul></section></details></div><div class="dt-record" data-thread-row="22" data-thread-element="H03" hidden><dl class="dt-trace"><div><dt>Требование</dt><dd><strong>RQ-23 · X оси</strong><span>15,85–16,15 мм · базы B</span></dd></div><div><dt>Геометрия STEP</dt><dd><strong class="dt-faces">#1450</strong><span>ось (16; 56), Ø6.6, грани по кромкам [269, 789]</span></dd></div><div><dt>Операции элемента</dt><dd><div class="dt-entry"><strong><a href="#operation-050-OP40">050 / OP40</a></strong> <span class="tag alert">Ожидает</span><span>Обработка отверстий Ø6.6</span><p class="dt-assignment">Рабочее место не назначено</p></div></dd></div><div><dt>Техконтроль</dt><dd><strong>INS-03 · 15,85–16,15 мм · базы B</strong><span>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</span><p class="dt-inspection"><a href="#inspection-22">ОК-ТК-090</a><span class="tag alert">Ожидает</span></p></dd></div></dl><p class="dt-source"><span>Ось параллельна Z. Координаты центра на верхней плоскости</span><span>X 16, Y 56, Z 16 мм</span></p><details class="dt-details"><summary>Переходы, оснастка и режимы</summary><section><h4>050 / OP40 · Рабочее место не назначено</h4><span>Опора A, упоры B/C. Ось инструмента параллельна Z, обеспечить свободный выход сверла.</span><span>Продолжение после разблокировки OP10. Доступность, A05 и A06 подтверждены. Сравнение риска среди допустимых: M03 0.60%.</span><ul></ul></section></details></div><div class="dt-record" data-thread-row="23" data-thread-element="H03" hidden><dl class="dt-trace"><div><dt>Требование</dt><dd><strong>RQ-24 · Y оси</strong><span>55,85–56,15 мм · базы C</span></dd></div><div><dt>Геометрия STEP</dt><dd><strong class="dt-faces">#1450</strong><span>ось (16; 56), Ø6.6, грани по кромкам [269, 789]</span></dd></div><div><dt>Операции элемента</dt><dd><div class="dt-entry"><strong><a href="#operation-050-OP40">050 / OP40</a></strong> <span class="tag alert">Ожидает</span><span>Обработка отверстий Ø6.6</span><p class="dt-assignment">Рабочее место не назначено</p></div></dd></div><div><dt>Техконтроль</dt><dd><strong>INS-03 · 55,85–56,15 мм · базы C</strong><span>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</span><p class="dt-inspection"><a href="#inspection-23">ОК-ТК-090</a><span class="tag alert">Ожидает</span></p></dd></div></dl><p class="dt-source"><span>Ось параллельна Z. Координаты центра на верхней плоскости</span><span>X 16, Y 56, Z 16 мм</span></p><details class="dt-details"><summary>Переходы, оснастка и режимы</summary><section><h4>050 / OP40 · Рабочее место не назначено</h4><span>Опора A, упоры B/C. Ось инструмента параллельна Z, обеспечить свободный выход сверла.</span><span>Продолжение после разблокировки OP10. Доступность, A05 и A06 подтверждены. Сравнение риска среди допустимых: M03 0.60%.</span><ul></ul></section></details></div><div class="dt-record" data-thread-row="24" data-thread-element="H04"><dl class="dt-trace"><div><dt>Требование</dt><dd><strong>RQ-25 · Диаметр</strong><span>10,000–10,015 мм</span></dd></div><div><dt>Геометрия STEP</dt><dd><strong class="dt-faces">#1477</strong><span>ось (88; 56), Ø10, грани по кромкам [269, 789]</span></dd></div><div><dt>Операции элемента</dt><dd><div class="dt-entry"><strong><a href="#operation-060-OP50">060 / OP50</a></strong> <span class="tag alert">Ожидает</span><span>Подготовка отверстия под развёртывание</span><p class="dt-assignment">Рабочее место не назначено</p></div><div class="dt-entry"><strong><a href="#operation-070-OP60">070 / OP60</a></strong> <span class="tag alert">Ожидает</span><span>Чистовая обработка отверстия Ø10</span><p class="dt-assignment">Рабочее место не назначено</p></div></dd></div><div><dt>Техконтроль</dt><dd><strong>INS-04 · 10,000–10,015 мм</strong><span>Внутренний обмер диаметра. Нутромер 8…12 мм, шаг 0.001 мм (INS-04, A06_01)</span><p class="dt-inspection"><a href="#inspection-24">ОК-ТК-090</a><span class="tag alert">Ожидает</span></p></dd></div></dl><p class="dt-source"><span>Ось параллельна Z. Координаты центра на верхней плоскости</span><span>X 88, Y 56, Z 16 мм</span></p><details class="dt-details"><summary>Переходы, оснастка и режимы</summary><section><h4>060 / OP50 · Рабочее место не назначено</h4><span>Опора A, упоры B/C. Ось инструмента параллельна Z, обеспечить свободный выход сверла.</span><span>Продолжение после разблокировки OP10. Доступность, A05 и A06 подтверждены. Сравнение риска среди допустимых: M03 0.60%.</span><ul></ul></section><section><h4>070 / OP60 · Рабочее место не назначено</h4><span>Опора A, упоры B/C. Перепроверить положение оси после переустановки, обеспечить выход развёртки.</span><span>Продолжение после разблокировки OP10. Доступность, A05 и A06 подтверждены. Сравнение риска среди допустимых: M03 0.60%.</span><ul></ul></section></details></div><div class="dt-record" data-thread-row="25" data-thread-element="H04" hidden><dl class="dt-trace"><div><dt>Требование</dt><dd><strong>RQ-26 · X оси</strong><span>87,9–88,1 мм · базы B</span></dd></div><div><dt>Геометрия STEP</dt><dd><strong class="dt-faces">#1477</strong><span>ось (88; 56), Ø10, грани по кромкам [269, 789]</span></dd></div><div><dt>Операции элемента</dt><dd><div class="dt-entry"><strong><a href="#operation-060-OP50">060 / OP50</a></strong> <span class="tag alert">Ожидает</span><span>Подготовка отверстия под развёртывание</span><p class="dt-assignment">Рабочее место не назначено</p></div><div class="dt-entry"><strong><a href="#operation-070-OP60">070 / OP60</a></strong> <span class="tag alert">Ожидает</span><span>Чистовая обработка отверстия Ø10</span><p class="dt-assignment">Рабочее место не назначено</p></div></dd></div><div><dt>Техконтроль</dt><dd><strong>INS-03 · 87,9–88,1 мм · базы B</strong><span>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</span><p class="dt-inspection"><a href="#inspection-25">ОК-ТК-090</a><span class="tag alert">Ожидает</span></p></dd></div></dl><p class="dt-source"><span>Ось параллельна Z. Координаты центра на верхней плоскости</span><span>X 88, Y 56, Z 16 мм</span></p><details class="dt-details"><summary>Переходы, оснастка и режимы</summary><section><h4>060 / OP50 · Рабочее место не назначено</h4><span>Опора A, упоры B/C. Ось инструмента параллельна Z, обеспечить свободный выход сверла.</span><span>Продолжение после разблокировки OP10. Доступность, A05 и A06 подтверждены. Сравнение риска среди допустимых: M03 0.60%.</span><ul></ul></section><section><h4>070 / OP60 · Рабочее место не назначено</h4><span>Опора A, упоры B/C. Перепроверить положение оси после переустановки, обеспечить выход развёртки.</span><span>Продолжение после разблокировки OP10. Доступность, A05 и A06 подтверждены. Сравнение риска среди допустимых: M03 0.60%.</span><ul></ul></section></details></div><div class="dt-record" data-thread-row="26" data-thread-element="H04" hidden><dl class="dt-trace"><div><dt>Требование</dt><dd><strong>RQ-27 · Y оси</strong><span>55,9–56,1 мм · базы C</span></dd></div><div><dt>Геометрия STEP</dt><dd><strong class="dt-faces">#1477</strong><span>ось (88; 56), Ø10, грани по кромкам [269, 789]</span></dd></div><div><dt>Операции элемента</dt><dd><div class="dt-entry"><strong><a href="#operation-060-OP50">060 / OP50</a></strong> <span class="tag alert">Ожидает</span><span>Подготовка отверстия под развёртывание</span><p class="dt-assignment">Рабочее место не назначено</p></div><div class="dt-entry"><strong><a href="#operation-070-OP60">070 / OP60</a></strong> <span class="tag alert">Ожидает</span><span>Чистовая обработка отверстия Ø10</span><p class="dt-assignment">Рабочее место не назначено</p></div></dd></div><div><dt>Техконтроль</dt><dd><strong>INS-03 · 55,9–56,1 мм · базы C</strong><span>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</span><p class="dt-inspection"><a href="#inspection-26">ОК-ТК-090</a><span class="tag alert">Ожидает</span></p></dd></div></dl><p class="dt-source"><span>Ось параллельна Z. Координаты центра на верхней плоскости</span><span>X 88, Y 56, Z 16 мм</span></p><details class="dt-details"><summary>Переходы, оснастка и режимы</summary><section><h4>060 / OP50 · Рабочее место не назначено</h4><span>Опора A, упоры B/C. Ось инструмента параллельна Z, обеспечить свободный выход сверла.</span><span>Продолжение после разблокировки OP10. Доступность, A05 и A06 подтверждены. Сравнение риска среди допустимых: M03 0.60%.</span><ul></ul></section><section><h4>070 / OP60 · Рабочее место не назначено</h4><span>Опора A, упоры B/C. Перепроверить положение оси после переустановки, обеспечить выход развёртки.</span><span>Продолжение после разблокировки OP10. Доступность, A05 и A06 подтверждены. Сравнение риска среди допустимых: M03 0.60%.</span><ul></ul></section></details></div><div class="dt-record" data-thread-row="27" data-thread-element="H04" hidden><dl class="dt-trace"><div><dt>Требование</dt><dd><strong>RQ-28 · Ra макс</strong><span>≤ 1,6 мкм</span></dd></div><div><dt>Геометрия STEP</dt><dd><strong class="dt-faces">#1477</strong><span>ось (88; 56), Ø10, грани по кромкам [269, 789]</span></dd></div><div><dt>Операции элемента</dt><dd><div class="dt-entry"><strong><a href="#operation-060-OP50">060 / OP50</a></strong> <span class="tag alert">Ожидает</span><span>Подготовка отверстия под развёртывание</span><p class="dt-assignment">Рабочее место не назначено</p></div><div class="dt-entry"><strong><a href="#operation-070-OP60">070 / OP60</a></strong> <span class="tag alert">Ожидает</span><span>Чистовая обработка отверстия Ø10</span><p class="dt-assignment">Рабочее место не назначено</p></div></dd></div><div><dt>Техконтроль</dt><dd><strong>INS-05 · ≤ 1,6 мкм</strong><span>Измерение Ra контактным щупом. Профилометр, Ra 0.05…10 мкм (INS-05, A06_01)</span><p class="dt-inspection"><a href="#inspection-27">ОК-ТК-090</a><span class="tag alert">Ожидает</span></p></dd></div></dl><p class="dt-source"><span>Цилиндрическая поверхность</span><span>X 88, Y 56, Z 16 мм</span></p><details class="dt-details"><summary>Переходы, оснастка и режимы</summary><section><h4>060 / OP50 · Рабочее место не назначено</h4><span>Опора A, упоры B/C. Ось инструмента параллельна Z, обеспечить свободный выход сверла.</span><span>Продолжение после разблокировки OP10. Доступность, A05 и A06 подтверждены. Сравнение риска среди допустимых: M03 0.60%.</span><ul></ul></section><section><h4>070 / OP60 · Рабочее место не назначено</h4><span>Опора A, упоры B/C. Перепроверить положение оси после переустановки, обеспечить выход развёртки.</span><span>Продолжение после разблокировки OP10. Доступность, A05 и A06 подтверждены. Сравнение риска среди допустимых: M03 0.60%.</span><ul></ul></section></details></div><div class="dt-record" data-thread-row="28" data-thread-element="S01" hidden><dl class="dt-trace"><div><dt>Требование</dt><dd><strong>RQ-29 · Ширина от Xmax</strong><span>5,9–6,1 мм · базы A/B</span></dd></div><div><dt>Геометрия STEP</dt><dd><strong class="dt-faces">#961, #988</strong><span>горизонтальная площадка и соседняя стенка у Xmax</span></dd></div><div><dt>Операции элемента</dt><dd><div class="dt-entry"><strong><a href="#operation-030-OP25">030 / OP25</a></strong> <span class="tag alert">Ожидает</span><span>Фрезерование продольного уступа</span><p class="dt-assignment">Рабочее место не назначено</p></div></dd></div><div><dt>Техконтроль</dt><dd><strong>INS-03 · 5,9–6,1 мм · базы A/B</strong><span>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</span><p class="dt-inspection"><a href="#inspection-28">ОК-ТК-090</a><span class="tag alert">Ожидает</span></p></dd></div></dl><p class="dt-source"><span>По всей длине Y на верхней стороне у торца Xmax</span><span>X 98, Z 14 мм</span></p><details class="dt-details"><summary>Переходы, оснастка и режимы</summary><section><h4>030 / OP25 · Рабочее место не назначено</h4><span>Опора A, упоры B/C. Доступ сверху и со стороны Xmax.</span><span>Продолжение после разблокировки OP10. Способ выполнить OP25 не обоснован. M01: исключён по A10_03; M02: исключён по A10_03</span><ul></ul></section></details></div><div class="dt-record" data-thread-row="29" data-thread-element="S01" hidden><dl class="dt-trace"><div><dt>Требование</dt><dd><strong>RQ-30 · Глубина от верха</strong><span>1,9–2,1 мм · базы A/B</span></dd></div><div><dt>Геометрия STEP</dt><dd><strong class="dt-faces">#961, #988</strong><span>горизонтальная площадка и соседняя стенка у Xmax</span></dd></div><div><dt>Операции элемента</dt><dd><div class="dt-entry"><strong><a href="#operation-030-OP25">030 / OP25</a></strong> <span class="tag alert">Ожидает</span><span>Фрезерование продольного уступа</span><p class="dt-assignment">Рабочее место не назначено</p></div></dd></div><div><dt>Техконтроль</dt><dd><strong>INS-03 · 1,9–2,1 мм · базы A/B</strong><span>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</span><p class="dt-inspection"><a href="#inspection-29">ОК-ТК-090</a><span class="tag alert">Ожидает</span></p></dd></div></dl><p class="dt-source"><span>По всей длине Y на верхней стороне у торца Xmax</span><span>X 98, Z 14 мм</span></p><details class="dt-details"><summary>Переходы, оснастка и режимы</summary><section><h4>030 / OP25 · Рабочее место не назначено</h4><span>Опора A, упоры B/C. Доступ сверху и со стороны Xmax.</span><span>Продолжение после разблокировки OP10. Способ выполнить OP25 не обоснован. M01: исключён по A10_03; M02: исключён по A10_03</span><ul></ul></section></details></div></div><div class="dt-model" id="model-3d"><style>
+.part-3d{--p3-bg:var(--diagram-bg,#163831);--p3-ink:var(--diagram-ink,#f1f8f3);--p3-muted:var(--diagram-muted,#a9c2b9);--p3-accent:var(--diagram-accent,#8de3be);--p3-line:var(--diagram-line,#527269);color:var(--p3-ink);background:var(--p3-bg);border-radius:var(--radius-panel,16px);margin:0;min-width:0;padding:clamp(12px,3vw,23px);font-family:var(--sans,system-ui);font-variant-numeric:tabular-nums}
+.part-3d p{margin:0}.part-3d .p3-caption{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:650}
+.part-3d .p3-help,.part-3d .p3-size{color:var(--p3-muted);font-size:12px;font-weight:500}
+.part-3d .p3-canvas{display:block;width:100%;height:clamp(210px,41vw,440px);touch-action:none;cursor:grab}
+.part-3d[data-shared-picker]{padding:clamp(12px,1.8vw,18px)}
+.part-3d[data-shared-picker] .p3-canvas{height:var(--viewer-plot-height,clamp(180px,22vw,270px))}
+.part-3d[data-shared-picker] .p3-controls{margin-top:12px}
+.part-3d .p3-canvas:active{cursor:grabbing}
+.part-3d :is(.p3-canvas,.p3-button,.p3-select):focus-visible{outline:2px solid var(--p3-accent);outline-offset:3px}
+.part-3d .p3-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.part-3d .p3-button,.part-3d .p3-select{min-height:34px;padding:4px 9px;border:1px solid var(--p3-line);border-radius:var(--radius-control,8px);color:var(--p3-ink);background:var(--p3-bg);font:600 13px/1.2 var(--sans,system-ui)}
+.part-3d .p3-button{cursor:pointer;user-select:none;-webkit-user-select:none}.part-3d .p3-button:hover{border-color:var(--p3-accent);color:var(--p3-accent)}
+.part-3d .p3-select{max-width:100%}.part-3d .p3-status{color:var(--p3-accent);font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+</style><figure class="part-3d" data-shared-picker>
+<figcaption class="p3-caption"><span>3D-каркас STEP</span></figcaption>
+<canvas class="p3-canvas" tabindex="0" aria-label="Интерактивный 3D-каркас. Стрелки вращают, плюс и минус меняют масштаб, Home сбрасывает вид."></canvas>
+<div class="p3-controls">
+
+<button type="button" class="p3-button p3-in" aria-label="Увеличить масштаб">+</button>
+<button type="button" class="p3-button p3-out" aria-label="Уменьшить масштаб">−</button>
+<button type="button" class="p3-button p3-reset">Сбросить вид</button>
+<span class="p3-status" aria-live="polite"></span>
+</div>
+<p class="p3-help">Перетащите для вращения.</p>
+<noscript><p class="p3-help">Для вращения включите JavaScript.</p></noscript>
+<script type="application/json">{"edges":[{"id":21,"faces":[17,137],"xyz":[[0.0,0.0,0.0],[0.0,0.0,16.0]]},{"id":56,"faces":[17,789],"xyz":[[0.0,0.0,0.0],[0.0,68.0,0.0]]},{"id":84,"faces":[17,694],"xyz":[[0.0,68.0,0.0],[0.0,68.0,16.0]]},{"id":112,"faces":[17,269],"xyz":[[0.0,0.0,16.0],[0.0,68.0,16.0]]},{"id":141,"faces":[137,936],"xyz":[[104.0,0.0,0.0],[104.0,0.0,14.0]]},{"id":171,"faces":[137,789],"xyz":[[0.0,0.0,0.0],[104.0,0.0,0.0]]},{"id":193,"faces":[137,269],"xyz":[[0.0,0.0,16.0],[98.0,0.0,16.0]]},{"id":216,"faces":[137,988],"xyz":[[98.0,0.0,14.0],[98.0,0.0,16.0]]},{"id":244,"faces":[137,961],"xyz":[[98.0,0.0,14.0],[104.0,0.0,14.0]]},{"id":273,"faces":[269,694],"xyz":[[0.0,68.0,16.0],[98.0,68.0,16.0]]},{"id":298,"faces":[269,988],"xyz":[[98.0,0.0,16.0],[98.0,68.0,16.0]]},{"id":319,"faces":[269,995],"xyz":[[19.3,12.0,16.0],[19.249866,11.426961,16.0],[19.100986,10.871334,16.0],[18.857884,10.35,16.0],[18.527947,9.878801,16.0],[18.121199,9.472053,16.0],[17.65,9.142116,16.0],[17.128666,8.899014,16.0],[16.573039,8.750134,16.0],[16.0,8.7,16.0],[15.426961,8.750134,16.0],[14.871334,8.899014,16.0],[14.35,9.142116,16.0],[13.878801,9.472053,16.0],[13.472053,9.878801,16.0],[13.142116,10.35,16.0],[12.899014,10.871334,16.0],[12.750134,11.426961,16.0],[12.7,12.0,16.0],[12.750134,12.573039,16.0],[12.899014,13.128666,16.0],[13.142116,13.65,16.0],[13.472053,14.121199,16.0],[13.878801,14.527947,16.0],[14.35,14.857884,16.0],[14.871334,15.100986,16.0],[15.426961,15.249866,16.0],[16.0,15.3,16.0],[16.573039,15.249866,16.0],[17.128666,15.100986,16.0],[17.65,14.857884,16.0],[18.121199,14.527947,16.0],[18.527947,14.121199,16.0],[18.857884,13.65,16.0],[19.100986,13.128666,16.0],[19.249866,12.573039,16.0],[19.3,12.0,16.0]]},{"id":354,"faces":[269,1022],"xyz":[[91.3,12.0,16.0],[91.249866,11.426961,16.0],[91.100986,10.871334,16.0],[90.857884,10.35,16.0],[90.527947,9.878801,16.0],[90.121199,9.472053,16.0],[89.65,9.142116,16.0],[89.128666,8.899014,16.0],[88.573039,8.750134,16.0],[88.0,8.7,16.0],[87.426961,8.750134,16.0],[86.871334,8.899014,16.0],[86.35,9.142116,16.0],[85.878801,9.472053,16.0],[85.472053,9.878801,16.0],[85.142116,10.35,16.0],[84.899014,10.871334,16.0],[84.750134,11.426961,16.0],[84.7,12.0,16.0],[84.750134,12.573039,16.0],[84.899014,13.128666,16.0],[85.142116,13.65,16.0],[85.472053,14.121199,16.0],[85.878801,14.527947,16.0],[86.35,14.857884,16.0],[86.871334,15.100986,16.0],[87.426961,15.249866,16.0],[88.0,15.3,16.0],[88.573039,15.249866,16.0],[89.128666,15.100986,16.0],[89.65,14.857884,16.0],[90.121199,14.527947,16.0],[90.527947,14.121199,16.0],[90.857884,13.65,16.0],[91.100986,13.128666,16.0],[91.249866,12.573039,16.0],[91.3,12.0,16.0]]},{"id":389,"faces":[269,1049],"xyz":[[27.0,42.0,16.0],[27.0,28.0,16.0]]},{"id":417,"faces":[269,1125],"xyz":[[27.0,42.0,16.0],[27.075961,42.868241,16.0],[27.301537,43.710101,16.0],[27.669873,44.5,16.0],[28.169778,45.213938,16.0],[28.786062,45.830222,16.0],[29.5,46.330127,16.0],[30.289899,46.698463,16.0],[31.131759,46.924039,16.0],[32.0,47.0,16.0]]},{"id":450,"faces":[269,1225],"xyz":[[68.0,47.0,16.0],[32.0,47.0,16.0]]},{"id":476,"faces":[269,1323],"xyz":[[68.0,47.0,16.0],[68.868241,46.924039,16.0],[69.710101,46.698463,16.0],[70.5,46.330127,16.0],[71.213938,45.830222,16.0],[71.830222,45.213938,16.0],[72.330127,44.5,16.0],[72.698463,43.710101,16.0],[72.924039,42.868241,16.0],[73.0,42.0,16.0]]},{"id":509,"faces":[269,1423],"xyz":[[73.0,42.0,16.0],[73.0,28.0,16.0]]},{"id":535,"faces":[269,1373],"xyz":[[73.0,28.0,16.0],[72.924039,27.131759,16.0],[72.698463,26.289899,16.0],[72.330127,25.5,16.0],[71.830222,24.786062,16.0],[71.213938,24.169778,16.0],[70.5,23.669873,16.0],[69.710101,23.301537,16.0],[68.868241,23.075961,16.0],[68.0,23.0,16.0]]},{"id":568,"faces":[269,1274],"xyz":[[68.0,23.0,16.0],[32.0,23.0,16.0]]},{"id":594,"faces":[269,1175],"xyz":[[32.0,23.0,16.0],[31.131759,23.075961,16.0],[30.289899,23.301537,16.0],[29.5,23.669873,16.0],[28.786062,24.169778,16.0],[28.169778,24.786062,16.0],[27.669873,25.5,16.0],[27.301537,26.289899,16.0],[27.075961,27.131759,16.0],[27.0,28.0,16.0]]},{"id":627,"faces":[269,1450],"xyz":[[19.3,56.0,16.0],[19.249866,55.426961,16.0],[19.100986,54.871334,16.0],[18.857884,54.35,16.0],[18.527947,53.878801,16.0],[18.121199,53.472053,16.0],[17.65,53.142116,16.0],[17.128666,52.899014,16.0],[16.573039,52.750134,16.0],[16.0,52.7,16.0],[15.426961,52.750134,16.0],[14.871334,52.899014,16.0],[14.35,53.142116,16.0],[13.878801,53.472053,16.0],[13.472053,53.878801,16.0],[13.142116,54.35,16.0],[12.899014,54.871334,16.0],[12.750134,55.426961,16.0],[12.7,56.0,16.0],[12.750134,56.573039,16.0],[12.899014,57.128666,16.0],[13.142116,57.65,16.0],[13.472053,58.121199,16.0],[13.878801,58.527947,16.0],[14.35,58.857884,16.0],[14.871334,59.100986,16.0],[15.426961,59.249866,16.0],[16.0,59.3,16.0],[16.573039,59.249866,16.0],[17.128666,59.100986,16.0],[17.65,58.857884,16.0],[18.121199,58.527947,16.0],[18.527947,58.121199,16.0],[18.857884,57.65,16.0],[19.100986,57.128666,16.0],[19.249866,56.573039,16.0],[19.3,56.0,16.0]]},{"id":662,"faces":[269,1477],"xyz":[[93.0,56.0,16.0],[92.924039,55.131759,16.0],[92.698463,54.289899,16.0],[92.330127,53.5,16.0],[91.830222,52.786062,16.0],[91.213938,52.169778,16.0],[90.5,51.669873,16.0],[89.710101,51.301537,16.0],[88.868241,51.075961,16.0],[88.0,51.0,16.0],[87.131759,51.075961,16.0],[86.289899,51.301537,16.0],[85.5,51.669873,16.0],[84.786062,52.169778,16.0],[84.169778,52.786062,16.0],[83.669873,53.5,16.0],[83.301537,54.289899,16.0],[83.075961,55.131759,16.0],[83.0,56.0,16.0],[83.075961,56.868241,16.0],[83.301537,57.710101,16.0],[83.669873,58.5,16.0],[84.169778,59.213938,16.0],[84.786062,59.830222,16.0],[85.5,60.330127,16.0],[86.289899,60.698463,16.0],[87.131759,60.924039,16.0],[88.0,61.0,16.0],[88.868241,60.924039,16.0],[89.710101,60.698463,16.0],[90.5,60.330127,16.0],[91.213938,59.830222,16.0],[91.830222,59.213938,16.0],[92.330127,58.5,16.0],[92.698463,57.710101,16.0],[92.924039,56.868241,16.0],[93.0,56.0,16.0]]},{"id":698,"faces":[694,936],"xyz":[[104.0,68.0,0.0],[104.0,68.0,14.0]]},{"id":723,"faces":[694,789],"xyz":[[0.0,68.0,0.0],[104.0,68.0,0.0]]},{"id":746,"faces":[694,988],"xyz":[[98.0,68.0,14.0],[98.0,68.0,16.0]]},{"id":769,"faces":[694,961],"xyz":[[98.0,68.0,14.0],[104.0,68.0,14.0]]},{"id":795,"faces":[789,936],"xyz":[[104.0,0.0,0.0],[104.0,68.0,0.0]]},{"id":819,"faces":[789,995],"xyz":[[19.3,12.0,0.0],[19.249866,11.426961,0.0],[19.100986,10.871334,0.0],[18.857884,10.35,0.0],[18.527947,9.878801,0.0],[18.121199,9.472053,0.0],[17.65,9.142116,0.0],[17.128666,8.899014,0.0],[16.573039,8.750134,0.0],[16.0,8.7,0.0],[15.426961,8.750134,0.0],[14.871334,8.899014,0.0],[14.35,9.142116,0.0],[13.878801,9.472053,0.0],[13.472053,9.878801,0.0],[13.142116,10.35,0.0],[12.899014,10.871334,0.0],[12.750134,11.426961,0.0],[12.7,12.0,0.0],[12.750134,12.573039,0.0],[12.899014,13.128666,0.0],[13.142116,13.65,0.0],[13.472053,14.121199,0.0],[13.878801,14.527947,0.0],[14.35,14.857884,0.0],[14.871334,15.100986,0.0],[15.426961,15.249866,0.0],[16.0,15.3,0.0],[16.573039,15.249866,0.0],[17.128666,15.100986,0.0],[17.65,14.857884,0.0],[18.121199,14.527947,0.0],[18.527947,14.121199,0.0],[18.857884,13.65,0.0],[19.100986,13.128666,0.0],[19.249866,12.573039,0.0],[19.3,12.0,0.0]]},{"id":849,"faces":[789,1022],"xyz":[[91.3,12.0,0.0],[91.249866,11.426961,0.0],[91.100986,10.871334,0.0],[90.857884,10.35,0.0],[90.527947,9.878801,0.0],[90.121199,9.472053,0.0],[89.65,9.142116,0.0],[89.128666,8.899014,0.0],[88.573039,8.750134,0.0],[88.0,8.7,0.0],[87.426961,8.750134,0.0],[86.871334,8.899014,0.0],[86.35,9.142116,0.0],[85.878801,9.472053,0.0],[85.472053,9.878801,0.0],[85.142116,10.35,0.0],[84.899014,10.871334,0.0],[84.750134,11.426961,0.0],[84.7,12.0,0.0],[84.750134,12.573039,0.0],[84.899014,13.128666,0.0],[85.142116,13.65,0.0],[85.472053,14.121199,0.0],[85.878801,14.527947,0.0],[86.35,14.857884,0.0],[86.871334,15.100986,0.0],[87.426961,15.249866,0.0],[88.0,15.3,0.0],[88.573039,15.249866,0.0],[89.128666,15.100986,0.0],[89.65,14.857884,0.0],[90.121199,14.527947,0.0],[90.527947,14.121199,0.0],[90.857884,13.65,0.0],[91.100986,13.128666,0.0],[91.249866,12.573039,0.0],[91.3,12.0,0.0]]},{"id":879,"faces":[789,1450],"xyz":[[19.3,56.0,0.0],[19.249866,55.426961,0.0],[19.100986,54.871334,0.0],[18.857884,54.35,0.0],[18.527947,53.878801,0.0],[18.121199,53.472053,0.0],[17.65,53.142116,0.0],[17.128666,52.899014,0.0],[16.573039,52.750134,0.0],[16.0,52.7,0.0],[15.426961,52.750134,0.0],[14.871334,52.899014,0.0],[14.35,53.142116,0.0],[13.878801,53.472053,0.0],[13.472053,53.878801,0.0],[13.142116,54.35,0.0],[12.899014,54.871334,0.0],[12.750134,55.426961,0.0],[12.7,56.0,0.0],[12.750134,56.573039,0.0],[12.899014,57.128666,0.0],[13.142116,57.65,0.0],[13.472053,58.121199,0.0],[13.878801,58.527947,0.0],[14.35,58.857884,0.0],[14.871334,59.100986,0.0],[15.426961,59.249866,0.0],[16.0,59.3,0.0],[16.573039,59.249866,0.0],[17.128666,59.100986,0.0],[17.65,58.857884,0.0],[18.121199,58.527947,0.0],[18.527947,58.121199,0.0],[18.857884,57.65,0.0],[19.100986,57.128666,0.0],[19.249866,56.573039,0.0],[19.3,56.0,0.0]]},{"id":909,"faces":[789,1477],"xyz":[[93.0,56.0,0.0],[92.924039,55.131759,0.0],[92.698463,54.289899,0.0],[92.330127,53.5,0.0],[91.830222,52.786062,0.0],[91.213938,52.169778,0.0],[90.5,51.669873,0.0],[89.710101,51.301537,0.0],[88.868241,51.075961,0.0],[88.0,51.0,0.0],[87.131759,51.075961,0.0],[86.289899,51.301537,0.0],[85.5,51.669873,0.0],[84.786062,52.169778,0.0],[84.169778,52.786062,0.0],[83.669873,53.5,0.0],[83.301537,54.289899,0.0],[83.075961,55.131759,0.0],[83.0,56.0,0.0],[83.075961,56.868241,0.0],[83.301537,57.710101,0.0],[83.669873,58.5,0.0],[84.169778,59.213938,0.0],[84.786062,59.830222,0.0],[85.5,60.330127,0.0],[86.289899,60.698463,0.0],[87.131759,60.924039,0.0],[88.0,61.0,0.0],[88.868241,60.924039,0.0],[89.710101,60.698463,0.0],[90.5,60.330127,0.0],[91.213938,59.830222,0.0],[91.830222,59.213938,0.0],[92.330127,58.5,0.0],[92.698463,57.710101,0.0],[92.924039,56.868241,0.0],[93.0,56.0,0.0]]},{"id":943,"faces":[936,961],"xyz":[[104.0,68.0,14.0],[104.0,0.0,14.0]]},{"id":966,"faces":[961,988],"xyz":[[98.0,0.0,14.0],[98.0,68.0,14.0]]},{"id":1000,"faces":[995],"xyz":[[19.3,12.0,0.0],[19.3,12.0,16.0]]},{"id":1027,"faces":[1022],"xyz":[[91.3,12.0,0.0],[91.3,12.0,16.0]]},{"id":1053,"faces":[1049,1504],"xyz":[[27.0,28.0,11.0],[27.0,42.0,11.0]]},{"id":1083,"faces":[1049,1175],"xyz":[[27.0,28.0,11.0],[27.0,28.0,16.0]]},{"id":1105,"faces":[1049,1125],"xyz":[[27.0,42.0,11.0],[27.0,42.0,16.0]]},{"id":1129,"faces":[1125,1504],"xyz":[[32.0,47.0,11.0],[31.131759,46.924039,11.0],[30.289899,46.698463,11.0],[29.5,46.330127,11.0],[28.786062,45.830222,11.0],[28.169778,45.213938,11.0],[27.669873,44.5,11.0],[27.301537,43.710101,11.0],[27.075961,42.868241,11.0],[27.0,42.0,11.0]]},{"id":1153,"faces":[1125,1225],"xyz":[[32.0,47.0,11.0],[32.0,47.0,16.0]]},{"id":1179,"faces":[1175,1504],"xyz":[[27.0,28.0,11.0],[27.075961,27.131759,11.0],[27.301537,26.289899,11.0],[27.669873,25.5,11.0],[28.169778,24.786062,11.0],[28.786062,24.169778,11.0],[29.5,23.669873,11.0],[30.289899,23.301537,11.0],[31.131759,23.075961,11.0],[32.0,23.0,11.0]]},{"id":1205,"faces":[1175,1274],"xyz":[[32.0,23.0,11.0],[32.0,23.0,16.0]]},{"id":1229,"faces":[1225,1504],"xyz":[[32.0,47.0,11.0],[68.0,47.0,11.0]]},{"id":1254,"faces":[1225,1323],"xyz":[[68.0,47.0,11.0],[68.0,47.0,16.0]]},{"id":1278,"faces":[1274,1504],"xyz":[[32.0,23.0,11.0],[68.0,23.0,11.0]]},{"id":1303,"faces":[1274,1373],"xyz":[[68.0,23.0,11.0],[68.0,23.0,16.0]]},{"id":1327,"faces":[1323,1504],"xyz":[[73.0,42.0,11.0],[72.924039,42.868241,11.0],[72.698463,43.710101,11.0],[72.330127,44.5,11.0],[71.830222,45.213938,11.0],[71.213938,45.830222,11.0],[70.5,46.330127,11.0],[69.710101,46.698463,11.0],[68.868241,46.924039,11.0],[68.0,47.0,11.0]]},{"id":1351,"faces":[1323,1423],"xyz":[[73.0,42.0,11.0],[73.0,42.0,16.0]]},{"id":1377,"faces":[1373,1504],"xyz":[[68.0,23.0,11.0],[68.868241,23.075961,11.0],[69.710101,23.301537,11.0],[70.5,23.669873,11.0],[71.213938,24.169778,11.0],[71.830222,24.786062,11.0],[72.330127,25.5,11.0],[72.698463,26.289899,11.0],[72.924039,27.131759,11.0],[73.0,28.0,11.0]]},{"id":1403,"faces":[1373,1423],"xyz":[[73.0,28.0,11.0],[73.0,28.0,16.0]]},{"id":1427,"faces":[1423,1504],"xyz":[[73.0,28.0,11.0],[73.0,42.0,11.0]]},{"id":1455,"faces":[1450],"xyz":[[19.3,56.0,0.0],[19.3,56.0,16.0]]},{"id":1482,"faces":[1477],"xyz":[[93.0,56.0,0.0],[93.0,56.0,16.0]]}],"bounds":[[0.0,104.0],[0.0,68.0],[0.0,16.0]],"missing":0,"features":{"P01":[1049,1125,1175,1225,1274,1323,1373,1423,1504],"H01":[995],"H02":[1022],"H03":[1450],"H04":[1477],"S01":[961,988]}}</script></figure><script>
+(() => {
+    const root = document.currentScript.previousElementSibling;
+    const canvas = root.querySelector('canvas');
+    const drawing = canvas.getContext('2d');
+    if (!drawing) return;
+    const {edges, bounds, features} = JSON.parse(root.querySelector('script').textContent);
+    const selector = root.querySelector('select');
+    const sharedPicker = root.hasAttribute('data-shared-picker');
+    const announcement = root.querySelector('.p3-status');
+    const colors = getComputedStyle(root);
+    const accent = colors.getPropertyValue('--p3-accent').trim();
+    const muted = colors.getPropertyValue('--p3-muted').trim();
+    const axisFont = `11px ${colors.fontFamily}`;
+    const origin = bounds.map(([lo, hi]) => (lo + hi) / 2);
+    const diameter = Math.hypot(...bounds.map(([lo, hi]) => hi - lo)) || 1;
+    const offsetEdges = edges.map(({id, faces, xyz}) => ({id, faces, xyz:xyz.map(p => p.map((v, i) => v - origin[i]))}));
+    const defaultYaw = -0.63, defaultPitch = 0.59;
+    let yaw = defaultYaw, pitch = defaultPitch, zoom = 1, pointer = null;
+    let selected = new Set(), frame = 0;
+
+    function render() {
+        frame = 0;
+        const width = canvas.clientWidth, height = canvas.clientHeight;
+        if (!width || !height) return;
+        const dpi = Math.min(window.devicePixelRatio || 1, 2);
+        if (canvas.width !== Math.round(width * dpi) || canvas.height !== Math.round(height * dpi)) {
+            canvas.width = Math.round(width * dpi);
+            canvas.height = Math.round(height * dpi);
+        }
+        drawing.setTransform(dpi, 0, 0, dpi, 0, 0);
+        drawing.clearRect(0, 0, width, height);
+        const scale = 0.9 * Math.min(width, height * 1.35) * zoom / diameter;
+        const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+        function rotate([x, y, z]) {
+            const planar = x * sy + y * cy;
+            return [x * cy - y * sy, planar * cp + z * sp, z * cp - planar * sp];
+        }
+        const projected = offsetEdges.map(edge => {
+            const path = edge.xyz.map(rotate);
+            const emphasized = edge.faces.some(face => selected.has(face));
+            return {path, emphasized, depth:path.reduce((sum, p) => sum + p[2], 0) / path.length};
+        });
+        projected.sort((a, b) => Number(a.emphasized) - Number(b.emphasized) || a.depth - b.depth);
+        drawing.lineJoin = 'round';
+        drawing.lineCap = 'round';
+        for (const {path, emphasized, depth} of projected) {
+            drawing.globalAlpha = emphasized ? 1 : (selected.size ? 0.30 : 0.48 + 0.40 * (depth / diameter + 0.5));
+            drawing.strokeStyle = emphasized ? accent : muted;
+            drawing.lineWidth = emphasized ? 2.2 : 1.25;
+            drawing.beginPath();
+            path.forEach(([x, y], i) => {
+                const method = i ? 'lineTo' : 'moveTo';
+                drawing[method](width / 2 + x * scale, height / 2 - y * scale);
+            });
+            drawing.stroke();
+        }
+        const axes = [['X', [1, 0, 0], '#f19a87'], ['Y', [0, 1, 0], accent], ['Z', [0, 0, 1], '#9cbefd']];
+        drawing.globalAlpha = 1;
+        drawing.lineWidth = 1.5;
+        drawing.font = axisFont;
+        for (const [label, basis, color] of axes) {
+            const [dx, dy] = rotate(basis);
+            const x = 33 + dx * 20, y = height - 33 - dy * 20;
+            drawing.strokeStyle = drawing.fillStyle = color;
+            drawing.beginPath();
+            drawing.moveTo(33, height - 33);
+            drawing.lineTo(x, y);
+            drawing.stroke();
+            if (Math.hypot(dx, dy) > 0.22) drawing.fillText(label, x + 3, y - 3);
+        }
+    }
+    function schedule() {
+        if (!frame) frame = requestAnimationFrame(render);
+    }
+    function adjustZoom(factor) {
+        zoom = Math.max(0.55, Math.min(3.2, zoom * factor));
+        schedule();
+    }
+    function orient(dx, dy) {
+        yaw += dx;
+        pitch += dy;
+        schedule();
+    }
+    function reset() {
+        yaw = defaultYaw;
+        pitch = defaultPitch;
+        zoom = 1;
+        schedule();
+    }
+    function select(key) {
+        const value = Object.hasOwn(features, key) ? features[key] : null;
+        selected = new Set(value || []);
+        if (selector) selector.value = value ? key : '';
+        let label = '';
+        if (value) {
+            const faces = value.length <= 2 ? value.map(id => '#' + id).join(', ') : 'грани выделены';
+            label = `${key} · ${faces}`;
+        }
+        else if (sharedPicker && key) label = `${key} · подсветка граней недоступна`;
+        announcement.textContent = label;
+        schedule();
+    }
+    canvas.addEventListener('pointerdown', event => {
+        if (!event.isPrimary || event.button !== 0) return;
+        pointer = {id:event.pointerId, x:event.clientX, y:event.clientY};
+        canvas.setPointerCapture(event.pointerId);
+    });
+    canvas.addEventListener('pointermove', event => {
+        if (!pointer || pointer.id !== event.pointerId) return;
+        orient((event.clientX - pointer.x) * 0.010, (event.clientY - pointer.y) * 0.010);
+        pointer.x = event.clientX;
+        pointer.y = event.clientY;
+    });
+    canvas.addEventListener('lostpointercapture', () => {pointer = null;});
+    canvas.addEventListener('wheel', event => {
+        if (document.activeElement !== canvas) return;
+        event.preventDefault();
+        adjustZoom(event.deltaY > 0 ? 1 / 1.12 : 1.12);
+    }, {passive:false});
+    canvas.addEventListener('keydown', event => {
+        const arrows = {ArrowLeft:[-0.11, 0], ArrowRight:[0.11, 0], ArrowUp:[0, -0.11], ArrowDown:[0, 0.11]};
+        if (arrows[event.key]) orient(...arrows[event.key]);
+        else if (event.key === '+' || event.key === '=') adjustZoom(1.13);
+        else if (event.key === '-') adjustZoom(1 / 1.13);
+        else if (event.key === 'Home') reset();
+        else return;
+        event.preventDefault();
+    });
+    root.querySelector('.p3-in').addEventListener('click', () => adjustZoom(1.25));
+    root.querySelector('.p3-out').addEventListener('click', () => adjustZoom(1 / 1.25));
+    root.querySelector('.p3-reset').addEventListener('click', reset);
+    selector?.addEventListener('change', () => {
+        if (selector.value) root.dispatchEvent(new CustomEvent('feature-picked', {bubbles:true, detail:selector.value}));
+        else select('');
+    });
+    document.addEventListener('feature-picked', event => {
+        if (typeof event.detail === 'string') select(event.detail);
+    });
+    if (!sharedPicker) {
+        document.addEventListener('DOMContentLoaded', () => {
+            const projection = document.querySelector('.part-diagram .pd-choice[aria-pressed="true"]');
+            const thread = document.querySelector('.digital-thread .dt-element');
+            select(projection?.dataset.pdElement ?? thread?.value ?? '');
+        }, {once:true});
+    }
+    new ResizeObserver(schedule).observe(canvas);
+    schedule();
+})();
+</script></div></div>
+</section><script>
+(() => {
+    const root = document.currentScript.previousElementSibling;
+    const toolbar = root.querySelector('.dt-toolbar');
+    const element = root.querySelector('.dt-element');
+    const requirement = root.querySelector('.dt-requirement');
+    const entries = [...root.querySelectorAll('.dt-record')];
+    const options = [...requirement.options].map(option => ({value:option.value, label:option.textContent, element:option.dataset.element}));
+    const status = root.querySelector('.dt-current');
+    const lastRequirement = new Map();
+    let activeElement = element.value;
+
+    function show() {
+        entries.forEach(entry => {entry.hidden = entry.dataset.threadRow !== requirement.value;});
+        lastRequirement.set(activeElement, requirement.value);
+        status.textContent = [activeElement, requirement.selectedOptions[0]?.textContent].filter(Boolean).join(' · ');
+    }
+    function update(key, chosen = lastRequirement.get(key)) {
+        const filtered = options.filter(option => option.element === key);
+        if (!filtered.length) return false;
+        activeElement = element.value = key;
+        requirement.replaceChildren(...filtered.map(option => new Option(option.label, option.value)));
+        if (filtered.some(option => option.value === chosen)) requirement.value = chosen;
+        show();
+        return true;
+    }
+    function broadcast() {
+        root.dispatchEvent(new CustomEvent('feature-picked', {bubbles:true, detail:activeElement}));
+    }
+    update(activeElement, requirement.value);
+    toolbar.hidden = false;
+    element.addEventListener('change', () => {if (update(element.value)) broadcast();});
+    requirement.addEventListener('change', show);
+    const problems = root.querySelector('.dt-problem');
+    problems?.addEventListener('click', () => {
+        if (update(problems.dataset.element, problems.dataset.row)) broadcast();
+    });
+    document.addEventListener('feature-picked', event => {
+        if (typeof event.detail === 'string' && event.detail !== activeElement) update(event.detail);
+    });
+    document.addEventListener('DOMContentLoaded', broadcast, {once:true});
+})();
+</script></div><div data-report-view="control"><section class="panel" id="control"><div class="panel-heading"><h2>Технический контроль</h2><p>090 / OP80</p></div><div class="control-summary"><span class="tag alert">Ожидает</span><span class="fine">рабочее место не назначено</span></div><p class="section-copy">План измерений сохранён. Итоговый контроль ожидает возобновления маршрута после OP10.</p><div class="table-wrap" tabindex="0"><table class="inspection-table"><thead><tr><th scope="col">A02</th><th scope="col">Что проверить</th><th scope="col">Критерий годности</th><th scope="col">Метод и прибор</th></tr></thead><tbody><tr id="inspection-0" class="report-row" tabindex="-1"><td>RQ-01</td><td>A · Обозначение базы</td><td>A</td><td>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</td></tr><tr id="inspection-1" class="report-row" tabindex="-1"><td>RQ-04</td><td>A · Плоскостность_макс</td><td>≤ 0,1 мм</td><td>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</td></tr><tr id="inspection-2" class="report-row" tabindex="-1"><td>RQ-05</td><td>A · Ra_макс</td><td>≤ 3,2 мкм</td><td>Измерение Ra контактным щупом. Профилометр, Ra 0.05…10 мкм (INS-05, A06_01)</td></tr><tr id="inspection-3" class="report-row" tabindex="-1"><td>RQ-02</td><td>B · Обозначение базы</td><td>B · базы A</td><td>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</td></tr><tr id="inspection-4" class="report-row" tabindex="-1"><td>RQ-03</td><td>C · Обозначение базы</td><td>C · базы A/B</td><td>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</td></tr><tr id="inspection-5" class="report-row" tabindex="-1"><td>RQ-06</td><td>E01 · Габарит_X</td><td>103,85–104,15 мм · базы B</td><td>Контактный обмер габарита. Штангенциркуль 0…150 мм, шаг 0.02 мм (INS-01, A06_01)</td></tr><tr id="inspection-6" class="report-row" tabindex="-1"><td>RQ-07</td><td>E01 · Габарит_Y</td><td>67,85–68,15 мм · базы C</td><td>Контактный обмер габарита. Штангенциркуль 0…150 мм, шаг 0.02 мм (INS-01, A06_01)</td></tr><tr id="inspection-7" class="report-row" tabindex="-1"><td>RQ-08</td><td>E01 · Толщина_Z</td><td>15,9–16,1 мм · базы A</td><td>Контактный обмер толщины. Микрометр 0…25 мм, шаг 0.001 мм (INS-02, A06_01)</td></tr><tr id="inspection-8" class="report-row" tabindex="-1"><td>RQ-09</td><td>P01 · Ширина_X</td><td>45,9–46,1 мм · базы B</td><td>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</td></tr><tr id="inspection-9" class="report-row" tabindex="-1"><td>RQ-10</td><td>P01 · Длина_Y</td><td>23,9–24,1 мм · базы C</td><td>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</td></tr><tr id="inspection-10" class="report-row" tabindex="-1"><td>RQ-11</td><td>P01 · Глубина_от_верха</td><td>4,9–5,1 мм · базы A</td><td>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</td></tr><tr id="inspection-11" class="report-row" tabindex="-1"><td>RQ-12</td><td>P01 · X_центра</td><td>49,85–50,15 мм · базы B</td><td>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</td></tr><tr id="inspection-12" class="report-row" tabindex="-1"><td>RQ-13</td><td>P01 · Y_центра</td><td>34,85–35,15 мм · базы C</td><td>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</td></tr><tr id="inspection-13" class="report-row" tabindex="-1"><td>RQ-14</td><td>P01 · Радиус_скруглений</td><td>4,8–5,2 мм</td><td>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</td></tr><tr id="inspection-14" class="report-row" tabindex="-1"><td>RQ-15</td><td>P01 · Ra_макс</td><td>≤ 3,2 мкм</td><td>Измерение Ra контактным щупом. Профилометр, Ra 0.05…10 мкм (INS-05, A06_01)</td></tr><tr id="inspection-15" class="report-row" tabindex="-1"><td>RQ-16</td><td>H01 · Диаметр</td><td>6,5–6,7 мм</td><td>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</td></tr><tr id="inspection-16" class="report-row" tabindex="-1"><td>RQ-17</td><td>H01 · X_оси</td><td>15,85–16,15 мм · базы B</td><td>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</td></tr><tr id="inspection-17" class="report-row" tabindex="-1"><td>RQ-18</td><td>H01 · Y_оси</td><td>11,85–12,15 мм · базы C</td><td>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</td></tr><tr id="inspection-18" class="report-row" tabindex="-1"><td>RQ-19</td><td>H02 · Диаметр</td><td>6,5–6,7 мм</td><td>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</td></tr><tr id="inspection-19" class="report-row" tabindex="-1"><td>RQ-20</td><td>H02 · X_оси</td><td>87,85–88,15 мм · базы B</td><td>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</td></tr><tr id="inspection-20" class="report-row" tabindex="-1"><td>RQ-21</td><td>H02 · Y_оси</td><td>11,85–12,15 мм · базы C</td><td>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</td></tr><tr id="inspection-21" class="report-row" tabindex="-1"><td>RQ-22</td><td>H03 · Диаметр</td><td>6,5–6,7 мм</td><td>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</td></tr><tr id="inspection-22" class="report-row" tabindex="-1"><td>RQ-23</td><td>H03 · X_оси</td><td>15,85–16,15 мм · базы B</td><td>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</td></tr><tr id="inspection-23" class="report-row" tabindex="-1"><td>RQ-24</td><td>H03 · Y_оси</td><td>55,85–56,15 мм · базы C</td><td>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</td></tr><tr id="inspection-24" class="report-row" tabindex="-1"><td>RQ-25</td><td>H04 · Диаметр</td><td>10,000–10,015 мм</td><td>Внутренний обмер диаметра. Нутромер 8…12 мм, шаг 0.001 мм (INS-04, A06_01)</td></tr><tr id="inspection-25" class="report-row" tabindex="-1"><td>RQ-26</td><td>H04 · X_оси</td><td>87,9–88,1 мм · базы B</td><td>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</td></tr><tr id="inspection-26" class="report-row" tabindex="-1"><td>RQ-27</td><td>H04 · Y_оси</td><td>55,9–56,1 мм · базы C</td><td>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</td></tr><tr id="inspection-27" class="report-row" tabindex="-1"><td>RQ-28</td><td>H04 · Ra_макс</td><td>≤ 1,6 мкм</td><td>Измерение Ra контактным щупом. Профилометр, Ra 0.05…10 мкм (INS-05, A06_01)</td></tr><tr id="inspection-28" class="report-row" tabindex="-1"><td>RQ-29</td><td>S01 · Ширина_от_торца_Xmax</td><td>5,9–6,1 мм · базы A/B</td><td>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</td></tr><tr id="inspection-29" class="report-row" tabindex="-1"><td>RQ-30</td><td>S01 · Глубина_от_верха</td><td>1,9–2,1 мм · базы A/B</td><td>Координатное измерение от баз A02. Координатно-измерительная машина, 250×230×190 мм (INS-03, A06_01)</td></tr></tbody></table></div></section></div><div data-report-view="files"><section class="panel handoff-panel" id="files"><div class="handoff-head">
+<h2>Комплект документов</h2></div><ul class="document-index"><li class="document-row"><a class="document-link" href="cards.pdf">Технологические карты</a>
+<small class="document-format">PDF</small></li><li class="document-row"><a class="document-link" href="control.pdf">Карта технического контроля</a>
+<small class="document-format">PDF</small></li><li class="document-row"><a class="document-link" href="forecast.pdf">Прогноз отказов</a>
+<small class="document-format">PDF</small></li><li class="document-row"><a class="document-link" href="cards.docx">Редактируемые карты</a>
+<small class="document-format">DOCX</small></li><li class="document-row"><a class="document-link" href="questions.txt">Уточнения технологу</a>
+<small class="document-format">TXT</small></li></ul></section></div><div data-report-view="details"><section class="panel" id="details"><div class="panel-heading"><h2>Сведения о расчёте</h2></div><details class="auxiliary"><summary>Проверка станка для операции</summary><div id="machine-decision"><style>
+.md-panel { color: var(--ink); }
+.md-select { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; margin: 14px 0; }
+.md-select select { width: auto; max-width: 100%; }
+.md-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; }
+.md-station { background: var(--wash); border: 1px solid var(--line); border-radius: var(--radius-control); padding: 12px; min-width: 0; }
+.md-station.selected { background: #e4f6ed; border-color: #9dcfba; }
+.md-station.excluded { background: #f7f3f0; border-color: #e7ddd4; }
+.md-station.review { background: #fff0dc; border-color: #eacba8; }
+.md-station-head { display: flex; flex-wrap: wrap; gap: 5px 9px; align-items: baseline; margin-bottom: 5px; }
+.md-station-head strong { font-weight: 700; font-size: 19px; font-variant-numeric: tabular-nums; }
+.md-station-head span { color: var(--muted); font-size: 13px; font-weight: 650; }
+.md-explain, .md-stop { font-size: 13px; overflow-wrap: anywhere; }
+.md-explain { color: #325251; }
+.md-stop { margin: 0 0 9px; padding: 8px; background: var(--red-bg); color: #822823; border-radius: var(--radius-control); }
+.md-score { font: 700 17px/1.2 var(--sans); font-variant-numeric: tabular-nums; margin-bottom: 6px; }
+.md-score small { color: var(--muted); font: 12px/1.3 var(--sans); }
+.md-access { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 9px; font-size: 13px; overflow-wrap: anywhere; }
+.md-access dl { margin: 8px 0; }
+.md-access dl div { border-top: 1px solid var(--line); padding: 6px 0; }
+.md-access dt { font-weight: 650; }
+.md-access dt small { color: var(--muted); font-weight: 400; }
+.md-access dd { margin: 2px 0 0; }
+.md-access-question { background: var(--warning-bg); border-radius: var(--radius-control); padding: 8px; }
+@media (max-width: 760px) { .md-grid, .md-select { grid-template-columns: 1fr; gap: 7px; } }
+</style>
+<section class="md-panel"><h2>Проверка станка для операции</h2>
+<p class="section-copy">Сначала проверяются доступность и технологическая применимость. Риск сравнивается среди допустимых вариантов.</p>
+<label class="md-select">Операция <select data-md-select><option value="010" selected>010 / OP10 · Подготовка базовых плоскостей</option><option value="020" >020 / OP20 · Обработка наружного контура</option><option value="030" >030 / OP25 · Фрезерование продольного уступа</option><option value="040" >040 / OP30 · Обработка верхнего кармана</option><option value="050" >050 / OP40 · Обработка отверстий Ø6.6</option><option value="060" >060 / OP50 · Подготовка отверстия под развёртывание</option><option value="070" >070 / OP60 · Чистовая обработка отверстия Ø10</option><option value="080" >080 / OP75 · Снятие заусенцев</option></select></label>
+<div aria-live="polite"><div data-md-detail="010" ><p class="md-stop">Остановлено. Способ выполнить OP10 не обоснован. M01: исключён по A10_03; M02: исключён по A10_03</p><div class="md-grid"><article class="md-station excluded"><div class="md-station-head"><strong>M01</strong><span>Исключён</span></div>
+<p class="md-explain">исключён по A10_03</p></article><article class="md-station excluded"><div class="md-station-head"><strong>M02</strong><span>Исключён</span></div>
+<p class="md-explain">исключён по A10_03</p></article><article class="md-station excluded"><div class="md-station-head"><strong>M03</strong><span>Исключён</span></div>
+<p class="md-explain">OP10 отсутствует в пересечении A05_01 и A05_02</p></article></div></div><div data-md-detail="020" hidden><p class="md-stop">Ожидает. Продолжение после разблокировки OP10. Способ выполнить OP20 не обоснован. M01: исключён по A10_03; M02: исключён по A10_03</p><div class="md-grid"><article class="md-station excluded"><div class="md-station-head"><strong>M01</strong><span>Исключён</span></div>
+<p class="md-explain">исключён по A10_03</p></article><article class="md-station excluded"><div class="md-station-head"><strong>M02</strong><span>Исключён</span></div>
+<p class="md-explain">исключён по A10_03</p></article><article class="md-station excluded"><div class="md-station-head"><strong>M03</strong><span>Исключён</span></div>
+<p class="md-explain">OP20 отсутствует в пересечении A05_01 и A05_02</p></article></div></div><div data-md-detail="030" hidden><p class="md-stop">Ожидает. Продолжение после разблокировки OP10. Способ выполнить OP25 не обоснован. M01: исключён по A10_03; M02: исключён по A10_03</p><div class="md-grid"><article class="md-station excluded"><div class="md-station-head"><strong>M01</strong><span>Исключён</span></div>
+<p class="md-explain">исключён по A10_03</p></article><article class="md-station excluded"><div class="md-station-head"><strong>M02</strong><span>Исключён</span></div>
+<p class="md-explain">исключён по A10_03</p></article><article class="md-station excluded"><div class="md-station-head"><strong>M03</strong><span>Исключён</span></div>
+<p class="md-explain">OP25 отсутствует в пересечении A05_01 и A05_02</p></article></div></div><div data-md-detail="040" hidden><p class="md-stop">Ожидает. Продолжение после разблокировки OP10. Способ выполнить OP30 не обоснован. M01: исключён по A10_03; M02: исключён по A10_03</p><div class="md-grid"><article class="md-station excluded"><div class="md-station-head"><strong>M01</strong><span>Исключён</span></div>
+<p class="md-explain">исключён по A10_03</p></article><article class="md-station excluded"><div class="md-station-head"><strong>M02</strong><span>Исключён</span></div>
+<p class="md-explain">исключён по A10_03</p></article><article class="md-station excluded"><div class="md-station-head"><strong>M03</strong><span>Исключён</span></div>
+<p class="md-explain">OP30 отсутствует в пересечении A05_01 и A05_02</p></article></div></div><div data-md-detail="050" hidden><p class="md-stop">Ожидает. Продолжение после разблокировки OP10. Доступность, A05 и A06 подтверждены. Сравнение риска среди допустимых: M03 0.60%.</p><div class="md-grid"><article class="md-station excluded"><div class="md-station-head"><strong>M01</strong><span>Исключён</span></div>
+<p class="md-explain">исключён по A10_03</p></article><article class="md-station excluded"><div class="md-station-head"><strong>M02</strong><span>Исключён</span></div>
+<p class="md-explain">исключён по A10_03</p></article><article class="md-station allowed"><div class="md-station-head"><strong>M03</strong><span>Допустим</span></div>
+<p class="md-score">0,60% <small>прогноз отказа за 24 ч</small></p><p class="md-explain">Проверки оборудования, инструмента, оснастки и режимов пройдены.</p></article></div></div><div data-md-detail="060" hidden><p class="md-stop">Ожидает. Продолжение после разблокировки OP10. Доступность, A05 и A06 подтверждены. Сравнение риска среди допустимых: M03 0.60%.</p><div class="md-grid"><article class="md-station excluded"><div class="md-station-head"><strong>M01</strong><span>Исключён</span></div>
+<p class="md-explain">исключён по A10_03</p></article><article class="md-station excluded"><div class="md-station-head"><strong>M02</strong><span>Исключён</span></div>
+<p class="md-explain">исключён по A10_03</p></article><article class="md-station allowed"><div class="md-station-head"><strong>M03</strong><span>Допустим</span></div>
+<p class="md-score">0,60% <small>прогноз отказа за 24 ч</small></p><p class="md-explain">Проверки оборудования, инструмента, оснастки и режимов пройдены.</p></article></div></div><div data-md-detail="070" hidden><p class="md-stop">Ожидает. Продолжение после разблокировки OP10. Доступность, A05 и A06 подтверждены. Сравнение риска среди допустимых: M03 0.60%.</p><div class="md-grid"><article class="md-station excluded"><div class="md-station-head"><strong>M01</strong><span>Исключён</span></div>
+<p class="md-explain">исключён по A10_03</p></article><article class="md-station excluded"><div class="md-station-head"><strong>M02</strong><span>Исключён</span></div>
+<p class="md-explain">исключён по A10_03</p></article><article class="md-station allowed"><div class="md-station-head"><strong>M03</strong><span>Допустим</span></div>
+<p class="md-score">0,60% <small>прогноз отказа за 24 ч</small></p><p class="md-explain">Проверки оборудования, инструмента, оснастки и режимов пройдены.</p></article></div></div><div data-md-detail="080" hidden><p class="md-stop">Ожидает. Продолжение после разблокировки OP10. Доступность, A05 и A06 подтверждены. Сравнение риска среди допустимых: M03 0.60%.</p><div class="md-grid"><article class="md-station excluded"><div class="md-station-head"><strong>M01</strong><span>Исключён</span></div>
+<p class="md-explain">исключён по A10_03</p></article><article class="md-station excluded"><div class="md-station-head"><strong>M02</strong><span>Исключён</span></div>
+<p class="md-explain">исключён по A10_03</p></article><article class="md-station allowed"><div class="md-station-head"><strong>M03</strong><span>Допустим</span></div>
+<p class="md-score">0,60% <small>прогноз отказа за 24 ч</small></p><p class="md-explain">Проверки оборудования, инструмента, оснастки и режимов пройдены.</p></article></div></div></div></section>
+<script>(()=>{
+const panel=document.currentScript.previousElementSibling;
+const select=panel.querySelector('[data-md-select]');
+select.addEventListener('change',()=>{
+    panel.querySelectorAll('[data-md-detail]').forEach(item=>item.hidden=item.dataset.mdDetail!==select.value);
+});
+})();</script></div></details><details class="auxiliary"><summary>Прогноз отказов</summary><section class="panel" id="risk"><div class="panel-heading"><h2>Прогноз отказа станков на 24 часа</h2><p>28.11.2026 09:00 UTC+03:00</p></div><div class="table-wrap" tabindex="0"><table class=""><thead><tr><th scope="col">Станок</th><th scope="col">Оценка риска</th><th scope="col">Наблюдения</th><th scope="col">Влияние на маршрут</th></tr></thead><tbody><tr><td>M01</td><td>0,50%</td><td>2026-11-28 09:00:00+03:00. RMS 2,1 мм/с, нагрузка 52,01%, температура 53,03 °C, предупреждения 0.</td><td>Исключён по A10_03 до сравнения рисков.</td></tr><tr><td>M02</td><td>0,55%</td><td>2026-11-28 09:00:00+03:00. RMS 2,39 мм/с, нагрузка 56,66%, температура 56,16 °C, предупреждения 0.</td><td>Исключён по A10_03 до сравнения рисков.</td></tr><tr><td>M03</td><td>0,60%</td><td>2026-11-28 09:00:00+03:00. RMS 2,61 мм/с, нагрузка 60,64%, температура 58,67 °C, предупреждения 0.</td><td>Назначение отсутствует.</td></tr></tbody></table></div><details class="calculation-option">
+<summary>Метрики проверки прогноза</summary><div class="table-wrap" tabindex="0"><table class=""><thead><tr><th scope="col">Показатель</th><th scope="col">Модель</th><th scope="col">Базовый прогноз</th></tr></thead><tbody><tr><td>Brier score</td><td>0.0087</td><td>0.1373</td></tr><tr><td>ROC AUC</td><td>0.9998</td><td>0.5000</td></tr></tbody></table></div><ul class="notes"><li>Обучение 2026-10-01–2026-11-18: 1107 окон, 168 меток отказа.</li><li>Проверка 2026-11-19–2026-11-27: 195 окон, 32 меток отказа. Граница 2026-11-19.</li><li>Порог передачи технологу 50% выбран для демо. Оценка относится к риску на ближайшие 24 часа.</li><li>A08 и A09 в кейсе синтетические.</li><li>Базовая модель всегда выдаёт 15,18%, долю положительных окон обучения (168 из 1107).</li><li>Число уникальных отказов из A09, попавших в положительные окна, — 21 в обучении и 4 в проверке. Один отказ может соответствовать нескольким соседним окнам.</li><li>Меньше Brier лучше, 0 означает точный вероятностный прогноз. ROC AUC оценивает ранжирование, выше лучше.</li><li>Накопленная наработка исключена из признаков. Скачок на стыке A08/A10_01 не используется.</li></ul></details></section></details><details class="auxiliary"><summary>Стресс-тест</summary><section class="panel" id="stress-test"><div class="panel-heading"><h2>Стресс-тест маршрута</h2></div><p class="section-copy">Каждое испытание пересчитывает маршрут по тем же ограничениям цеха. Разверните строку, чтобы увидеть изменения по операциям.</p><p class="notice">Для испытания доступности нужен маршрут с назначенным рабочим местом. Сначала устраните причину остановки исходного маршрута.</p><div class="upload-footer"><a class="button " href="stress-test.json">Скачать сценарии JSON</a></div></section></details><details class="auxiliary"><summary>График партии</summary><style>
+.time-planner { display: grid; gap: 14px; }
+.time-planner .panel-heading { margin: 0; }
+.time-scale { display: flex; justify-content: space-between; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--muted); }
+.time-lanes { overflow: auto; }
+.time-track { display: grid; grid-template-columns: minmax(85px, 12%) 1fr; gap: 12px; align-items: center; min-width: 420px; }
+.time-track + .time-track { margin-top: 6px; }
+.time-track-name { line-height: 1.2; }
+.time-track-name strong { display: block; }
+.time-day { position: relative; height: 33px; border: 1px solid var(--line); border-radius: var(--radius-control);
+ background: repeating-linear-gradient(to right, #f3f8f5, #f3f8f5 calc(25% - 1px), #d5e4db calc(25% - 1px), #d5e4db 25%); }
+.time-block { box-sizing: border-box; position: absolute; top: 3px; bottom: 3px; display: grid; place-items: center;
+ background: var(--sea); border: 1px solid #fff; border-radius: 4px; overflow: hidden; color: #fff;
+ font: 600 11px/1 var(--sans); font-variant-numeric: tabular-nums; text-decoration: none; }
+.time-block:hover, .time-block:focus-visible { background: #094a40; }
+.time-block.pending { background: #9c541c; }
+.time-legend { display: flex; gap: 8px; flex-wrap: wrap; }
+.time-table { min-width: 590px; }
+</style><section class="panel time-planner" id="batch-schedule">
+<div class="panel-heading"><h2>График партии</h2><p>Операции с подтверждённым временем пока не размещены</p></div>
+<p class="fine">Для партии 24 шт. длительность каждой операции равна Тпз + 24 × Тшт. Проценты на дорожках показывают долю рабочего места в показанном цикле. Очереди, смены и другие заказы в оценку не входят.</p><details open><summary>Операции без интервала (9)</summary><div class="table-wrap" tabindex="0"><table class=""><thead><tr><th scope="col">Операция</th><th scope="col">Наименование</th><th scope="col">Статус</th><th scope="col">Причина</th></tr></thead><tbody><tr><td>010 / OP10</td><td>Подготовка базовых плоскостей</td><td><span class="tag blocked">Остановлено</span></td><td>Способ выполнить OP10 не обоснован. M01: исключён по A10_03; M02: исключён по A10_03</td></tr><tr><td>020 / OP20</td><td>Обработка наружного контура</td><td><span class="tag neutral">Ожидает</span></td><td>Продолжение после разблокировки OP10. Способ выполнить OP20 не обоснован. M01: исключён по A10_03; M02: исключён по A10_03</td></tr><tr><td>030 / OP25</td><td>Фрезерование продольного уступа</td><td><span class="tag neutral">Ожидает</span></td><td>Продолжение после разблокировки OP10. Способ выполнить OP25 не обоснован. M01: исключён по A10_03; M02: исключён по A10_03</td></tr><tr><td>040 / OP30</td><td>Обработка верхнего кармана</td><td><span class="tag neutral">Ожидает</span></td><td>Продолжение после разблокировки OP10. Способ выполнить OP30 не обоснован. M01: исключён по A10_03; M02: исключён по A10_03</td></tr><tr><td>050 / OP40</td><td>Обработка отверстий Ø6.6</td><td><span class="tag neutral">Ожидает</span></td><td>Продолжение после разблокировки OP10. Доступность, A05 и A06 подтверждены. Сравнение риска среди допустимых: M03 0.60%.</td></tr><tr><td>060 / OP50</td><td>Подготовка отверстия под развёртывание</td><td><span class="tag neutral">Ожидает</span></td><td>Продолжение после разблокировки OP10. Доступность, A05 и A06 подтверждены. Сравнение риска среди допустимых: M03 0.60%.</td></tr><tr><td>070 / OP60</td><td>Чистовая обработка отверстия Ø10</td><td><span class="tag neutral">Ожидает</span></td><td>Продолжение после разблокировки OP10. Доступность, A05 и A06 подтверждены. Сравнение риска среди допустимых: M03 0.60%.</td></tr><tr><td>080 / OP75</td><td>Снятие заусенцев</td><td><span class="tag neutral">Ожидает</span></td><td>Продолжение после разблокировки OP10. Доступность, A05 и A06 подтверждены. Сравнение риска среди допустимых: M03 0.60%.</td></tr><tr><td>090 / OP80</td><td>Итоговый технический контроль</td><td><span class="tag neutral">Ожидает</span></td><td>План измерений сохранён. Итоговый контроль ожидает возобновления маршрута после OP10.</td></tr></tbody></table></div></details></section></details><style>
+.history-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 12px; margin-top: 12px; }
+.history-chart { display: grid; gap: 5px; margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-control); }
+.history-chart canvas { display: block; width: 100%; height: 190px; }
+.history-key { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 12px 0 0; padding: 0; border: 0; }
+.history-key label { display: flex; gap: 5px; align-items: center; cursor: pointer; }
+.history-key input { accent-color: var(--sea); }
+.history-key b::before { content: ''; display: inline-block; vertical-align: 3px; margin-right: 6px; width: 13px;
+ height: 2px; background: var(--series-color); }
+.history-data { margin-top: 12px; }
+</style><details class="auxiliary telemetry-history">
+<summary>Телеметрия за 72 часа до прогноза</summary>
+<fieldset class="history-key"><legend class="fine">Станки</legend><label><input type="checkbox" value="M01" data-color="#006553" checked><b style="--series-color:#006553">M01</b></label><label><input type="checkbox" value="M02" data-color="#ab5830" checked><b style="--series-color:#ab5830">M02</b></label><label><input type="checkbox" value="M03" data-color="#355b9e" checked><b style="--series-color:#355b9e">M03</b></label></fieldset>
+<div class="history-charts"><figure class="history-chart"><figcaption>Температура шпинделя, °C</figcaption><canvas role="img" aria-label="Температура шпинделя, °C" data-field="spindle_temp_c"></canvas></figure><figure class="history-chart"><figcaption>СКЗ виброскорости, мм/с</figcaption><canvas role="img" aria-label="СКЗ виброскорости, мм/с" data-field="vibration_rms_mm_s"></canvas></figure></div><p class="fine">Время по Москве. Точки показывают записи A08 и A10_01, разрывы видны на графике.</p>
+<details class="history-data"><summary>Исходные показания</summary><div class="table-wrap" tabindex="0"><table class=""><thead><tr><th scope="col">Станок</th><th scope="col">Время, МСК</th><th scope="col">Источник</th><th scope="col">Температура шпинделя, °C</th><th scope="col">СКЗ виброскорости, мм/с</th></tr></thead><tbody><tr><td>M01</td><td>11-25 09:00</td><td>A08</td><td>73,39</td><td>5,81</td></tr><tr><td>M01</td><td>11-25 12:00</td><td>A08</td><td>76,35</td><td>6,28</td></tr><tr><td>M01</td><td>11-25 15:00</td><td>A08</td><td>76,55</td><td>6,4</td></tr><tr><td>M01</td><td>11-25 18:00</td><td>A08</td><td>73,61</td><td>6,12</td></tr><tr><td>M01</td><td>11-25 21:00</td><td>A08</td><td>83,46</td><td>7,46</td></tr><tr><td>M01</td><td>11-26 00:00</td><td>A08</td><td>74,61</td><td>6,18</td></tr><tr><td>M01</td><td>11-26 03:00</td><td>A08</td><td>75,02</td><td>6,32</td></tr><tr><td>M01</td><td>11-26 06:00</td><td>A08</td><td>73,56</td><td>6,23</td></tr><tr><td>M01</td><td>11-26 09:00</td><td>A08</td><td>85</td><td>8,03</td></tr><tr><td>M01</td><td>11-26 12:00</td><td>A08</td><td>76,91</td><td>6,84</td></tr><tr><td>M01</td><td>11-26 15:00</td><td>A08</td><td>42,53</td><td>0,51</td></tr><tr><td>M01</td><td>11-26 18:00</td><td>A08</td><td>62,05</td><td>3,24</td></tr><tr><td>M01</td><td>11-26 21:00</td><td>A08</td><td>58,63</td><td>2,81</td></tr><tr><td>M01</td><td>11-27 00:00</td><td>A08</td><td>45,21</td><td>0,85</td></tr><tr><td>M01</td><td>11-27 03:00</td><td>A08</td><td>41,17</td><td>0,34</td></tr><tr><td>M01</td><td>11-27 06:00</td><td>A08</td><td>45,72</td><td>0,92</td></tr><tr><td>M01</td><td>11-27 09:00</td><td>A08</td><td>56,33</td><td>2,52</td></tr><tr><td>M01</td><td>11-27 12:00</td><td>A08</td><td>57,71</td><td>2,69</td></tr><tr><td>M01</td><td>11-27 15:00</td><td>A08</td><td>50,61</td><td>1,79</td></tr><tr><td>M01</td><td>11-27 18:00</td><td>A08</td><td>55,77</td><td>2,45</td></tr><tr><td>M01</td><td>11-27 21:00</td><td>A08</td><td>59,97</td><td>2,98</td></tr><tr><td>M01</td><td>11-28 00:00</td><td>A08</td><td>46,58</td><td>1,03</td></tr><tr><td>M01</td><td>11-28 03:00</td><td>A08</td><td>44,79</td><td>0,8</td></tr><tr><td>M01</td><td>11-28 06:00</td><td>A08</td><td>43,61</td><td>0,65</td></tr><tr><td>M01</td><td>11-28 09:00</td><td>A08</td><td>53,03</td><td>2,1</td></tr><tr><td>M02</td><td>11-25 09:00</td><td>A08</td><td>61,15</td><td>3,03</td></tr><tr><td>M02</td><td>11-25 12:00</td><td>A08</td><td>57,87</td><td>2,61</td></tr><tr><td>M02</td><td>11-25 15:00</td><td>A08</td><td>56,36</td><td>2,42</td></tr><tr><td>M02</td><td>11-25 18:00</td><td>A08</td><td>45,35</td><td>0,77</td></tr><tr><td>M02</td><td>11-25 21:00</td><td>A08</td><td>53,94</td><td>2,11</td></tr><tr><td>M02</td><td>11-26 00:00</td><td>A08</td><td>46,03</td><td>0,85</td></tr><tr><td>M02</td><td>11-26 03:00</td><td>A08</td><td>43,64</td><td>0,55</td></tr><tr><td>M02</td><td>11-26 06:00</td><td>A08</td><td>48,9</td><td>1,22</td></tr><tr><td>M02</td><td>11-26 09:00</td><td>A08</td><td>59,92</td><td>2,87</td></tr><tr><td>M02</td><td>11-26 12:00</td><td>A08</td><td>58,48</td><td>2,69</td></tr><tr><td>M02</td><td>11-26 15:00</td><td>A08</td><td>51,22</td><td>1,77</td></tr><tr><td>M02</td><td>11-26 18:00</td><td>A08</td><td>55,26</td><td>2,28</td></tr><tr><td>M02</td><td>11-26 21:00</td><td>A08</td><td>56,54</td><td>2,44</td></tr><tr><td>M02</td><td>11-27 00:00</td><td>A08</td><td>45,79</td><td>0,82</td></tr><tr><td>M02</td><td>11-27 03:00</td><td>A08</td><td>50,4</td><td>1,41</td></tr><tr><td>M02</td><td>11-27 06:00</td><td>A08</td><td>42,01</td><td>0,34</td></tr><tr><td>M02</td><td>11-27 09:00</td><td>A08</td><td>55,65</td><td>2,33</td></tr><tr><td>M02</td><td>11-27 12:00</td><td>A08</td><td>60,49</td><td>2,94</td></tr><tr><td>M02</td><td>11-27 15:00</td><td>A08</td><td>52,98</td><td>1,99</td></tr><tr><td>M02</td><td>11-27 18:00</td><td>A08</td><td>58,81</td><td>2,73</td></tr><tr><td>M02</td><td>11-27 21:00</td><td>A08</td><td>57,33</td><td>2,54</td></tr><tr><td>M02</td><td>11-28 00:00</td><td>A08</td><td>49,48</td><td>1,29</td></tr><tr><td>M02</td><td>11-28 03:00</td><td>A08</td><td>45,45</td><td>0,78</td></tr><tr><td>M02</td><td>11-28 06:00</td><td>A08</td><td>46,92</td><td>0,97</td></tr><tr><td>M02</td><td>11-28 09:00</td><td>A08</td><td>56,16</td><td>2,39</td></tr><tr><td>M03</td><td>11-25 09:00</td><td>A08</td><td>61,36</td><td>2,95</td></tr><tr><td>M03</td><td>11-25 12:00</td><td>A08</td><td>63,28</td><td>3,19</td></tr><tr><td>M03</td><td>11-25 15:00</td><td>A08</td><td>59,05</td><td>2,66</td></tr><tr><td>M03</td><td>11-25 18:00</td><td>A08</td><td>59,83</td><td>2,76</td></tr><tr><td>M03</td><td>11-25 21:00</td><td>A08</td><td>61,11</td><td>2,92</td></tr><tr><td>M03</td><td>11-26 00:00</td><td>A08</td><td>48,08</td><td>1,01</td></tr><tr><td>M03</td><td>11-26 03:00</td><td>A08</td><td>48,06</td><td>1,01</td></tr><tr><td>M03</td><td>11-26 06:00</td><td>A08</td><td>47,35</td><td>0,92</td></tr><tr><td>M03</td><td>11-26 09:00</td><td>A08</td><td>58,27</td><td>2,56</td></tr><tr><td>M03</td><td>11-26 12:00</td><td>A08</td><td>61,65</td><td>2,99</td></tr><tr><td>M03</td><td>11-26 15:00</td><td>A08</td><td>59,95</td><td>2,77</td></tr><tr><td>M03</td><td>11-26 18:00</td><td>A08</td><td>44,76</td><td>0,59</td></tr><tr><td>M03</td><td>11-26 21:00</td><td>A08</td><td>56,29</td><td>2,31</td></tr><tr><td>M03</td><td>11-27 00:00</td><td>A08</td><td>47,13</td><td>0,89</td></tr><tr><td>M03</td><td>11-27 03:00</td><td>A08</td><td>44,5</td><td>0,56</td></tr><tr><td>M03</td><td>11-27 06:00</td><td>A08</td><td>49,14</td><td>1,15</td></tr><tr><td>M03</td><td>11-27 09:00</td><td>A08</td><td>60,48</td><td>2,84</td></tr><tr><td>M03</td><td>11-27 12:00</td><td>A08</td><td>54,15</td><td>2,04</td></tr><tr><td>M03</td><td>11-27 15:00</td><td>A08</td><td>59,64</td><td>2,73</td></tr><tr><td>M03</td><td>11-27 18:00</td><td>A08</td><td>54,98</td><td>2,14</td></tr><tr><td>M03</td><td>11-27 21:00</td><td>A08</td><td>58,17</td><td>2,55</td></tr><tr><td>M03</td><td>11-28 00:00</td><td>A08</td><td>47,75</td><td>0,97</td></tr><tr><td>M03</td><td>11-28 03:00</td><td>A08</td><td>47,6</td><td>0,95</td></tr><tr><td>M03</td><td>11-28 06:00</td><td>A08</td><td>51,28</td><td>1,42</td></tr><tr><td>M03</td><td>11-28 09:00</td><td>A08</td><td>58,67</td><td>2,61</td></tr></tbody></table></div></details>
+<script type="application/json">{"start":"2026-11-25T09:00:00+03:00","moment":"2026-11-28T09:00:00+03:00","stations":{"M01":[{"time":"2026-11-25T09:00:00+03:00","spindle_temp_c":73.39,"vibration_rms_mm_s":5.81,"source":"A08"},{"time":"2026-11-25T12:00:00+03:00","spindle_temp_c":76.35,"vibration_rms_mm_s":6.28,"source":"A08"},{"time":"2026-11-25T15:00:00+03:00","spindle_temp_c":76.55,"vibration_rms_mm_s":6.4,"source":"A08"},{"time":"2026-11-25T18:00:00+03:00","spindle_temp_c":73.61,"vibration_rms_mm_s":6.12,"source":"A08"},{"time":"2026-11-25T21:00:00+03:00","spindle_temp_c":83.46,"vibration_rms_mm_s":7.46,"source":"A08"},{"time":"2026-11-26T00:00:00+03:00","spindle_temp_c":74.61,"vibration_rms_mm_s":6.18,"source":"A08"},{"time":"2026-11-26T03:00:00+03:00","spindle_temp_c":75.02,"vibration_rms_mm_s":6.32,"source":"A08"},{"time":"2026-11-26T06:00:00+03:00","spindle_temp_c":73.56,"vibration_rms_mm_s":6.23,"source":"A08"},{"time":"2026-11-26T09:00:00+03:00","spindle_temp_c":85.0,"vibration_rms_mm_s":8.03,"source":"A08"},{"time":"2026-11-26T12:00:00+03:00","spindle_temp_c":76.91,"vibration_rms_mm_s":6.84,"source":"A08"},{"time":"2026-11-26T15:00:00+03:00","spindle_temp_c":42.53,"vibration_rms_mm_s":0.51,"source":"A08"},{"time":"2026-11-26T18:00:00+03:00","spindle_temp_c":62.05,"vibration_rms_mm_s":3.24,"source":"A08"},{"time":"2026-11-26T21:00:00+03:00","spindle_temp_c":58.63,"vibration_rms_mm_s":2.81,"source":"A08"},{"time":"2026-11-27T00:00:00+03:00","spindle_temp_c":45.21,"vibration_rms_mm_s":0.85,"source":"A08"},{"time":"2026-11-27T03:00:00+03:00","spindle_temp_c":41.17,"vibration_rms_mm_s":0.34,"source":"A08"},{"time":"2026-11-27T06:00:00+03:00","spindle_temp_c":45.72,"vibration_rms_mm_s":0.92,"source":"A08"},{"time":"2026-11-27T09:00:00+03:00","spindle_temp_c":56.33,"vibration_rms_mm_s":2.52,"source":"A08"},{"time":"2026-11-27T12:00:00+03:00","spindle_temp_c":57.71,"vibration_rms_mm_s":2.69,"source":"A08"},{"time":"2026-11-27T15:00:00+03:00","spindle_temp_c":50.61,"vibration_rms_mm_s":1.79,"source":"A08"},{"time":"2026-11-27T18:00:00+03:00","spindle_temp_c":55.77,"vibration_rms_mm_s":2.45,"source":"A08"},{"time":"2026-11-27T21:00:00+03:00","spindle_temp_c":59.97,"vibration_rms_mm_s":2.98,"source":"A08"},{"time":"2026-11-28T00:00:00+03:00","spindle_temp_c":46.58,"vibration_rms_mm_s":1.03,"source":"A08"},{"time":"2026-11-28T03:00:00+03:00","spindle_temp_c":44.79,"vibration_rms_mm_s":0.8,"source":"A08"},{"time":"2026-11-28T06:00:00+03:00","spindle_temp_c":43.61,"vibration_rms_mm_s":0.65,"source":"A08"},{"time":"2026-11-28T09:00:00+03:00","spindle_temp_c":53.03,"vibration_rms_mm_s":2.1,"source":"A08"}],"M02":[{"time":"2026-11-25T09:00:00+03:00","spindle_temp_c":61.15,"vibration_rms_mm_s":3.03,"source":"A08"},{"time":"2026-11-25T12:00:00+03:00","spindle_temp_c":57.87,"vibration_rms_mm_s":2.61,"source":"A08"},{"time":"2026-11-25T15:00:00+03:00","spindle_temp_c":56.36,"vibration_rms_mm_s":2.42,"source":"A08"},{"time":"2026-11-25T18:00:00+03:00","spindle_temp_c":45.35,"vibration_rms_mm_s":0.77,"source":"A08"},{"time":"2026-11-25T21:00:00+03:00","spindle_temp_c":53.94,"vibration_rms_mm_s":2.11,"source":"A08"},{"time":"2026-11-26T00:00:00+03:00","spindle_temp_c":46.03,"vibration_rms_mm_s":0.85,"source":"A08"},{"time":"2026-11-26T03:00:00+03:00","spindle_temp_c":43.64,"vibration_rms_mm_s":0.55,"source":"A08"},{"time":"2026-11-26T06:00:00+03:00","spindle_temp_c":48.9,"vibration_rms_mm_s":1.22,"source":"A08"},{"time":"2026-11-26T09:00:00+03:00","spindle_temp_c":59.92,"vibration_rms_mm_s":2.87,"source":"A08"},{"time":"2026-11-26T12:00:00+03:00","spindle_temp_c":58.48,"vibration_rms_mm_s":2.69,"source":"A08"},{"time":"2026-11-26T15:00:00+03:00","spindle_temp_c":51.22,"vibration_rms_mm_s":1.77,"source":"A08"},{"time":"2026-11-26T18:00:00+03:00","spindle_temp_c":55.26,"vibration_rms_mm_s":2.28,"source":"A08"},{"time":"2026-11-26T21:00:00+03:00","spindle_temp_c":56.54,"vibration_rms_mm_s":2.44,"source":"A08"},{"time":"2026-11-27T00:00:00+03:00","spindle_temp_c":45.79,"vibration_rms_mm_s":0.82,"source":"A08"},{"time":"2026-11-27T03:00:00+03:00","spindle_temp_c":50.4,"vibration_rms_mm_s":1.41,"source":"A08"},{"time":"2026-11-27T06:00:00+03:00","spindle_temp_c":42.01,"vibration_rms_mm_s":0.34,"source":"A08"},{"time":"2026-11-27T09:00:00+03:00","spindle_temp_c":55.65,"vibration_rms_mm_s":2.33,"source":"A08"},{"time":"2026-11-27T12:00:00+03:00","spindle_temp_c":60.49,"vibration_rms_mm_s":2.94,"source":"A08"},{"time":"2026-11-27T15:00:00+03:00","spindle_temp_c":52.98,"vibration_rms_mm_s":1.99,"source":"A08"},{"time":"2026-11-27T18:00:00+03:00","spindle_temp_c":58.81,"vibration_rms_mm_s":2.73,"source":"A08"},{"time":"2026-11-27T21:00:00+03:00","spindle_temp_c":57.33,"vibration_rms_mm_s":2.54,"source":"A08"},{"time":"2026-11-28T00:00:00+03:00","spindle_temp_c":49.48,"vibration_rms_mm_s":1.29,"source":"A08"},{"time":"2026-11-28T03:00:00+03:00","spindle_temp_c":45.45,"vibration_rms_mm_s":0.78,"source":"A08"},{"time":"2026-11-28T06:00:00+03:00","spindle_temp_c":46.92,"vibration_rms_mm_s":0.97,"source":"A08"},{"time":"2026-11-28T09:00:00+03:00","spindle_temp_c":56.16,"vibration_rms_mm_s":2.39,"source":"A08"}],"M03":[{"time":"2026-11-25T09:00:00+03:00","spindle_temp_c":61.36,"vibration_rms_mm_s":2.95,"source":"A08"},{"time":"2026-11-25T12:00:00+03:00","spindle_temp_c":63.28,"vibration_rms_mm_s":3.19,"source":"A08"},{"time":"2026-11-25T15:00:00+03:00","spindle_temp_c":59.05,"vibration_rms_mm_s":2.66,"source":"A08"},{"time":"2026-11-25T18:00:00+03:00","spindle_temp_c":59.83,"vibration_rms_mm_s":2.76,"source":"A08"},{"time":"2026-11-25T21:00:00+03:00","spindle_temp_c":61.11,"vibration_rms_mm_s":2.92,"source":"A08"},{"time":"2026-11-26T00:00:00+03:00","spindle_temp_c":48.08,"vibration_rms_mm_s":1.01,"source":"A08"},{"time":"2026-11-26T03:00:00+03:00","spindle_temp_c":48.06,"vibration_rms_mm_s":1.01,"source":"A08"},{"time":"2026-11-26T06:00:00+03:00","spindle_temp_c":47.35,"vibration_rms_mm_s":0.92,"source":"A08"},{"time":"2026-11-26T09:00:00+03:00","spindle_temp_c":58.27,"vibration_rms_mm_s":2.56,"source":"A08"},{"time":"2026-11-26T12:00:00+03:00","spindle_temp_c":61.65,"vibration_rms_mm_s":2.99,"source":"A08"},{"time":"2026-11-26T15:00:00+03:00","spindle_temp_c":59.95,"vibration_rms_mm_s":2.77,"source":"A08"},{"time":"2026-11-26T18:00:00+03:00","spindle_temp_c":44.76,"vibration_rms_mm_s":0.59,"source":"A08"},{"time":"2026-11-26T21:00:00+03:00","spindle_temp_c":56.29,"vibration_rms_mm_s":2.31,"source":"A08"},{"time":"2026-11-27T00:00:00+03:00","spindle_temp_c":47.13,"vibration_rms_mm_s":0.89,"source":"A08"},{"time":"2026-11-27T03:00:00+03:00","spindle_temp_c":44.5,"vibration_rms_mm_s":0.56,"source":"A08"},{"time":"2026-11-27T06:00:00+03:00","spindle_temp_c":49.14,"vibration_rms_mm_s":1.15,"source":"A08"},{"time":"2026-11-27T09:00:00+03:00","spindle_temp_c":60.48,"vibration_rms_mm_s":2.84,"source":"A08"},{"time":"2026-11-27T12:00:00+03:00","spindle_temp_c":54.15,"vibration_rms_mm_s":2.04,"source":"A08"},{"time":"2026-11-27T15:00:00+03:00","spindle_temp_c":59.64,"vibration_rms_mm_s":2.73,"source":"A08"},{"time":"2026-11-27T18:00:00+03:00","spindle_temp_c":54.98,"vibration_rms_mm_s":2.14,"source":"A08"},{"time":"2026-11-27T21:00:00+03:00","spindle_temp_c":58.17,"vibration_rms_mm_s":2.55,"source":"A08"},{"time":"2026-11-28T00:00:00+03:00","spindle_temp_c":47.75,"vibration_rms_mm_s":0.97,"source":"A08"},{"time":"2026-11-28T03:00:00+03:00","spindle_temp_c":47.6,"vibration_rms_mm_s":0.95,"source":"A08"},{"time":"2026-11-28T06:00:00+03:00","spindle_temp_c":51.28,"vibration_rms_mm_s":1.42,"source":"A08"},{"time":"2026-11-28T09:00:00+03:00","spindle_temp_c":58.67,"vibration_rms_mm_s":2.61,"source":"A08"}]}}</script><script>
+(() => {
+  const script = document.currentScript;
+  const root = script.parentElement;
+  const data = JSON.parse(script.previousElementSibling.textContent);
+  const start = Date.parse(data.start), end = Date.parse(data.moment);
+  const number = new Intl.NumberFormat('ru', { maximumFractionDigits: 2 });
+  const clock = new Intl.DateTimeFormat('ru', { timeZone: 'Europe/Moscow', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  const stations = [...root.querySelectorAll('input[type=checkbox]')];
+  for (const canvas of root.querySelectorAll('canvas')) {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) continue;
+    const field = canvas.dataset.field;
+    const style = getComputedStyle(canvas);
+    const draw = () => {
+      const {clientWidth: width, clientHeight: height} = canvas;
+      if (!width || !height) return;
+      const ratio = window.devicePixelRatio || 1;
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      const active = stations.filter(item => item.checked);
+      let min = Infinity, max = -Infinity;
+      for (const item of active) for (const point of data.stations[item.value]) {
+        min = Math.min(min, point[field]);
+        max = Math.max(max, point[field]);
+      }
+      if (!Number.isFinite(min)) { min = 0; max = 1; }
+      const margin = (max - min) * .08 || .5;
+      const yMin = min - margin, yMax = max + margin;
+      const left = 38, right = width - 10, top = 10, bottom = height - 31;
+      const x = t => left + (t - start) / (end - start) * (right - left);
+      const y = v => bottom - (v - yMin) / (yMax - yMin) * (bottom - top);
+      ctx.font = `12px ${style.getPropertyValue('--sans').trim() || 'system-ui'}`;
+      ctx.fillStyle = style.getPropertyValue('--muted').trim();
+      ctx.strokeStyle = style.getPropertyValue('--line').trim();
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i <= 4; i++) {
+        const value = yMin + (yMax - yMin) * i / 4;
+        const level = y(value);
+        ctx.beginPath(); ctx.moveTo(left, level); ctx.lineTo(right, level); ctx.stroke();
+        ctx.fillText(number.format(value), left - 6, level, left - 7);
+      }
+      ctx.textBaseline = 'top';
+      const marks = width < 360 ? 1 : 2;
+      for (let i = 0; i <= marks; i++) {
+        const time = start + (end - start) * i / marks;
+        ctx.textAlign = i === 0 ? 'left' : i === marks ? 'right' : 'center';
+        ctx.fillText(clock.format(time), x(time), bottom + 7);
+      }
+      for (const item of active) {
+        const points = data.stations[item.value];
+        ctx.fillStyle = ctx.strokeStyle = item.dataset.color;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        let last = null;
+        for (const point of points) {
+          const time = Date.parse(point.time), value = point[field];
+          if (last === null || time - last > 21600000) ctx.moveTo(x(time), y(value));
+          else ctx.lineTo(x(time), y(value));
+          last = time;
+        }
+        ctx.stroke();
+        for (const point of points) {
+          ctx.beginPath();
+          ctx.arc(x(Date.parse(point.time)), y(point[field]), 2.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    };
+    new ResizeObserver(draw).observe(canvas);
+    for (const station of stations) station.addEventListener('change', draw);
+    draw();
+  }
+})();
+</script></details><details class="auxiliary"><summary>Роли и входные файлы</summary><section class="panel" id="roles"><div class="panel-heading"><h2>Как связаны шесть ролей</h2></div><div class="agents"><article class="agent"><p class="eyebrow">Готовит вход</p><h3>1 · Нормативы</h3>
+<p>Правила цеха A04 и формы A07</p><p><strong>17 пунктов A04, две формы A07</strong></p><p>Дальше · Маршрут, переходы и документы</p><span class="tag ">Повторно использован</span>
+<a href="norms.json">Открыть результат роли</a></article><article class="agent"><p class="eyebrow">Готовит вход</p><h3>2 · Геометрия</h3>
+<p>Модель STEP и требования A02</p><p><strong>30 связей A02 со STEP и габариты</strong></p><p>Дальше · Маршрут, переходы и контроль</p><span class="tag ">Повторно использован</span>
+<a href="inputs-and-geometry.json">Открыть результат роли</a></article><article class="agent"><p class="eyebrow">Готовит вход</p><h3>6 · Прогноз отказов</h3>
+<p>Показания станков и журнал событий A08/A09</p><p><strong>3 прогноза, метки и временная проверка</strong></p><p>Дальше · Выбор среди допустимых станков</p><span class="tag ">Повторно использован</span>
+<a href="forecast.json">Открыть результат роли</a></article><article class="agent"><p class="eyebrow">Принимает решение</p><h3>3 · Маршрут</h3>
+<p>Геометрия, правила, прогноз и доступность</p><p><strong>9 операций и причин назначения</strong></p><p>Дальше · Проверка переходов и МК</p>
+<a href="route.json">Открыть результат роли</a></article><article class="agent"><p class="eyebrow">Принимает решение</p><h3>4 · Переходы, инструмент и режимы</h3>
+<p>Операции, требования, оснастка и режимы A05/A06</p><p><strong>0 переходов, режимы, контроль и возвраты</strong></p><p>Дальше · Пересмотр маршрута и ОК</p>
+<a href="transitions.json">Открыть результат роли</a></article><article class="agent"><p class="eyebrow">Оформляет</p><h3>5 · Документация</h3>
+<p>Маршрут, переходы, контроль и формы A07</p><p><strong>МК, ОК, ОК-ТК, сводка прогноза и вопросы</strong></p><p>Дальше · Технолог</p>
+<a href="documentation.json">Открыть результат роли</a></article></div><details class="upload-footer"><summary>Входные файлы</summary><ul class="notes source-list"><li><code>STEP</code> NP-01.step</li><li><code>A02</code> NP-01_Требования.csv</li><li><code>A03</code> NP-01_Задание.docx</li><li><code>A10_03</code> NP-01_Проверка_без_замены.csv</li><li><code>A04</code> !A04_Нормативные_выдержки_и_правила_цеха.docx</li><li><code>A07_01</code> !A07_01_Формы_МК_ОК_КЭ_и_пример.docx</li><li><code>A07_02</code> !A07_02_Форма_сводки_прогноза.docx</li><li><code>A05_01</code> !A05_01_Оборудование.csv</li><li><code>A05_02</code> !A05_02_Операции.csv</li><li><code>A05_03</code> !A05_03_Переходы.csv</li><li><code>A06_01</code> !A06_01_Оснастка.csv</li><li><code>A06_02</code> !A06_02_Режимы.csv</li><li><code>A08</code> !A08_История_показаний.csv</li><li><code>A09</code> !A09_Журнал_событий.csv</li></ul></details></section></details></section></div></main><script>
+    document.addEventListener('submit', event => {
+      const submit = event.submitter;
+      if (!submit) return;
+      if (submit.getAttribute('aria-busy') === 'true') { event.preventDefault(); return; }
+      submit.setAttribute('aria-busy', 'true');
+      const state = event.target.closest('section')?.querySelector('.runstate');
+      if (state) state.textContent = submit.dataset.busyCopy || 'Идёт расчёт и оформление карт…';
+    });
+    const reportViews = [...document.querySelectorAll('[data-report-view]')];
+    function anchorId(hash) {
+      const id = hash.slice(1);
+      try { return decodeURIComponent(id); }
+      catch { return id; }
+    }
+    function revealSection(scroll = false) {
+      const target = document.getElementById(anchorId(location.hash));
+      const activeView = target?.closest('[data-report-view]') || reportViews[0];
+      reportViews.forEach(view => { view.hidden = view !== activeView; });
+      document.querySelectorAll('[data-report-link]').forEach(link => {
+        if (link.dataset.reportLink === activeView?.dataset.reportView) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+      for (let parent = target; parent; parent = parent.parentElement) {
+        if (parent.tagName === 'DETAILS') parent.open = true;
+      }
+      if (target?.classList.contains('report-row')) {
+        if (target.hidden && routeFilter) {
+          const option = [...routeFilter.querySelectorAll('input[type="radio"]')]
+            .find(input => input.value === target.dataset.routeState) || routeFilter.querySelector('input[value="all"]');
+          option.checked = true;
+          filterRoute();
+        }
+        requestAnimationFrame(() => {
+          target.focus({preventScroll: true});
+          target.scrollIntoView({block: 'nearest', inline: 'nearest'});
+        });
+      } else if (scroll && target) {
+        requestAnimationFrame(() => {
+          if (target.id === activeView?.dataset.reportView) window.scrollTo(0, 0);
+          else target.scrollIntoView({block: 'start'});
+        });
+      }
+    }
+    function updateFileField(input) {
+      const field = input.closest('[data-file-field]');
+      const name = field?.querySelector('[data-file-name]');
+      if (!name) return;
+      const file = input.files[0];
+      field.classList.add('picker-ready');
+      name.hidden = false;
+      name.textContent = file?.name || 'Файл не выбран';
+    }
+    const equipment = document.getElementById('equipment-select');
+    function updateEquipment() {
+      if (!equipment) return;
+      const count = equipment.querySelectorAll('input[name=unavailable]:checked').length;
+      const output = equipment.querySelector('.equipment-summary');
+      output.hidden = count === 0;
+      output.textContent = `Исключено: ${count}`;
+    }
+    const routeFilter = document.querySelector('[data-route-filter]');
+    function filterRoute() {
+      if (!routeFilter) return;
+      const state = routeFilter.querySelector('input:checked')?.value || 'all';
+      const rows = [...document.querySelectorAll('#route [data-route-state]')];
+      for (const row of rows) row.hidden = state !== 'all' && row.dataset.routeState !== state;
+      routeFilter.querySelector('output').textContent = `Показано: ${rows.filter(row => !row.hidden).length} из ${rows.length}`;
+    }
+    const fileFields = document.querySelectorAll('[data-file-field] input[type=file]');
+    for (const input of fileFields) input.addEventListener('change', () => updateFileField(input));
+    const savedSearch = document.getElementById('saved-search');
+    const savedRows = [...document.querySelectorAll('[data-part-search]')];
+    function searchKey(value) {
+      return value.normalize('NFKC').toLocaleLowerCase('ru').replace(/[‐‑‒–—−]/g, '-').trim();
+    }
+    function filterSaved() {
+      if (!savedSearch) return;
+      const terms = searchKey(savedSearch.value).split(/\s+/).filter(Boolean);
+      let found = 0;
+      for (const row of savedRows) {
+        row.hidden = !terms.every(term => searchKey(row.dataset.partSearch).includes(term));
+        if (!row.hidden) found++;
+      }
+      const feedback = document.getElementById('saved-search-result');
+      feedback.hidden = !terms.length;
+      feedback.textContent = found ? `Найдено: ${found}` : 'Детали не найдены';
+    }
+    if (savedSearch) {
+      savedSearch.closest('.saved-search').hidden = false;
+      savedSearch.addEventListener('input', filterSaved);
+    }
+    equipment?.addEventListener('change', updateEquipment);
+    if (routeFilter) {
+      routeFilter.hidden = false;
+      routeFilter.addEventListener('change', filterRoute);
+    }
+    function restoreControls() {
+      fileFields.forEach(updateFileField);
+      updateEquipment();
+      filterRoute();
+      filterSaved();
+    }
+    restoreControls();
+    revealSection(Boolean(location.hash));
+    window.addEventListener('hashchange', () => revealSection(true));
+    document.addEventListener('click', event => {
+      const link = event.target.closest('a[href^="#"]');
+      if (link && anchorId(link.hash) === anchorId(location.hash)) {
+        requestAnimationFrame(() => revealSection(true));
+      }
+    });
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) {
+        restoreControls();
+        revealSection();
+        document.querySelectorAll('[aria-busy="true"]').forEach(button => button.removeAttribute('aria-busy'));
+        document.querySelectorAll('.runstate').forEach(state => state.textContent = '');
+      }
+    });
+    </script></body></html>

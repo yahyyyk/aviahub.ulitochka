@@ -1,0 +1,1021 @@
+{
+  "operations": {
+    "OP10": {
+      "setup": "Установ 1: подкладки FX01, вывести A. Установ 2: опереться на обработанную A и вывести противоположную плоскость.",
+      "transitions": [],
+      "controls": []
+    },
+    "OP20": {
+      "setup": "Опора на A, ориентация по заготовке. Обработать B и C, проверить свободный доступ к внешнему контуру.",
+      "transitions": [],
+      "controls": []
+    },
+    "OP25": {
+      "setup": "Опора A, упоры B/C. Доступ сверху и со стороны Xmax.",
+      "transitions": [],
+      "controls": []
+    },
+    "OP30": {
+      "setup": "Опора A, упоры B/C, карман открыт вверх. Прижимы вне контура кармана.",
+      "transitions": [],
+      "controls": []
+    },
+    "OP40": {
+      "setup": "Опора A, упоры B/C. Ось инструмента параллельна Z, обеспечить свободный выход сверла.",
+      "transitions": [],
+      "controls": []
+    },
+    "OP50": {
+      "setup": "Опора A, упоры B/C. Ось инструмента параллельна Z, обеспечить свободный выход сверла.",
+      "transitions": [],
+      "controls": []
+    },
+    "OP60": {
+      "setup": "Опора A, упоры B/C. Перепроверить положение оси после переустановки, обеспечить выход развёртки.",
+      "transitions": [],
+      "controls": []
+    },
+    "OP75": {
+      "setup": "Доступ к обработанным кромкам. Установ в FX01, проверить зажим и выступание детали.",
+      "transitions": [],
+      "controls": []
+    },
+    "OP80": {
+      "setup": "",
+      "transitions": [],
+      "controls": [
+        {
+          "id": "RQ-01",
+          "element": "A",
+          "requirement": {
+            "requirement_id": "RQ-01",
+            "part_id": "NP-01",
+            "element_id": "A",
+            "feature_type": "Базовая поверхность",
+            "locator": "Нижняя плоскость z=0",
+            "x_mm": "",
+            "y_mm": "",
+            "z_mm": "0",
+            "parameter": "Обозначение базы",
+            "nominal_or_limit": "A",
+            "lower_deviation": "",
+            "upper_deviation": "",
+            "unit": "",
+            "reference_bases": "",
+            "measurement_id": "INS-03",
+            "note": "База исходных размеров. На учебной модели A — плоскость."
+          },
+          "instrument": {
+            "resource_id": "INS-03",
+            "category": "Средство измерений",
+            "description": "Координатно-измерительная машина, 250×230×190 мм",
+            "diameter_mm": "",
+            "work_length_mm": "",
+            "machine_ids": "Q01",
+            "note": "Расширенная погрешность в учебном примере 0.003 мм, геометрия и координаты"
+          },
+          "note": ""
+        },
+        {
+          "id": "RQ-04",
+          "element": "A",
+          "requirement": {
+            "requirement_id": "RQ-04",
+            "part_id": "NP-01",
+            "element_id": "A",
+            "feature_type": "Допуск формы",
+            "locator": "Нижняя плоскость z=0",
+            "x_mm": "",
+            "y_mm": "",
+            "z_mm": "0",
+            "parameter": "Плоскостность_макс",
+            "nominal_or_limit": "0.1",
+            "lower_deviation": "",
+            "upper_deviation": "",
+            "unit": "mm",
+            "reference_bases": "",
+            "measurement_id": "INS-03",
+            "note": "Предельное значение"
+          },
+          "instrument": {
+            "resource_id": "INS-03",
+            "category": "Средство измерений",
+            "description": "Координатно-измерительная машина, 250×230×190 мм",
+            "diameter_mm": "",
+            "work_length_mm": "",
+            "machine_ids": "Q01",
+            "note": "Расширенная погрешность в учебном примере 0.003 мм, геометрия и координаты"
+          },
+          "note": ""
+        },
+        {
+          "id": "RQ-05",
+          "element": "A",
+          "requirement": {
+            "requirement_id": "RQ-05",
+            "part_id": "NP-01",
+            "element_id": "A",
+            "feature_type": "Шероховатость",
+            "locator": "Нижняя плоскость z=0",
+            "x_mm": "",
+            "y_mm": "",
+            "z_mm": "0",
+            "parameter": "Ra_макс",
+            "nominal_or_limit": "3.2",
+            "lower_deviation": "",
+            "upper_deviation": "",
+            "unit": "um",
+            "reference_bases": "",
+            "measurement_id": "INS-05",
+            "note": ""
+          },
+          "instrument": {
+            "resource_id": "INS-05",
+            "category": "Средство измерений",
+            "description": "Профилометр, Ra 0.05…10 мкм",
+            "diameter_mm": "",
+            "work_length_mm": "",
+            "machine_ids": "Q01",
+            "note": "Щуп для плоскостей и отверстий ≥8 мм"
+          },
+          "note": ""
+        },
+        {
+          "id": "RQ-02",
+          "element": "B",
+          "requirement": {
+            "requirement_id": "RQ-02",
+            "part_id": "NP-01",
+            "element_id": "B",
+            "feature_type": "Базовая поверхность",
+            "locator": "Боковая плоскость x=0",
+            "x_mm": "0",
+            "y_mm": "",
+            "z_mm": "",
+            "parameter": "Обозначение базы",
+            "nominal_or_limit": "B",
+            "lower_deviation": "",
+            "upper_deviation": "",
+            "unit": "",
+            "reference_bases": "A",
+            "measurement_id": "INS-03",
+            "note": "Отсчёт координат X"
+          },
+          "instrument": {
+            "resource_id": "INS-03",
+            "category": "Средство измерений",
+            "description": "Координатно-измерительная машина, 250×230×190 мм",
+            "diameter_mm": "",
+            "work_length_mm": "",
+            "machine_ids": "Q01",
+            "note": "Расширенная погрешность в учебном примере 0.003 мм, геометрия и координаты"
+          },
+          "note": ""
+        },
+        {
+          "id": "RQ-03",
+          "element": "C",
+          "requirement": {
+            "requirement_id": "RQ-03",
+            "part_id": "NP-01",
+            "element_id": "C",
+            "feature_type": "Базовая поверхность",
+            "locator": "Боковая плоскость y=0",
+            "x_mm": "",
+            "y_mm": "0",
+            "z_mm": "",
+            "parameter": "Обозначение базы",
+            "nominal_or_limit": "C",
+            "lower_deviation": "",
+            "upper_deviation": "",
+            "unit": "",
+            "reference_bases": "A|B",
+            "measurement_id": "INS-03",
+            "note": "Отсчёт координат Y"
+          },
+          "instrument": {
+            "resource_id": "INS-03",
+            "category": "Средство измерений",
+            "description": "Координатно-измерительная машина, 250×230×190 мм",
+            "diameter_mm": "",
+            "work_length_mm": "",
+            "machine_ids": "Q01",
+            "note": "Расширенная погрешность в учебном примере 0.003 мм, геометрия и координаты"
+          },
+          "note": ""
+        },
+        {
+          "id": "RQ-06",
+          "element": "E01",
+          "requirement": {
+            "requirement_id": "RQ-06",
+            "part_id": "NP-01",
+            "element_id": "E01",
+            "feature_type": "Габарит",
+            "locator": "От B (x=0) до противоположной плоскости",
+            "x_mm": "104",
+            "y_mm": "",
+            "z_mm": "",
+            "parameter": "Габарит_X",
+            "nominal_or_limit": "104",
+            "lower_deviation": "-0.15",
+            "upper_deviation": "0.15",
+            "unit": "mm",
+            "reference_bases": "B",
+            "measurement_id": "INS-01",
+            "note": ""
+          },
+          "instrument": {
+            "resource_id": "INS-01",
+            "category": "Средство измерений",
+            "description": "Штангенциркуль 0…150 мм, шаг 0.02 мм",
+            "diameter_mm": "",
+            "work_length_mm": "",
+            "machine_ids": "Q01",
+            "note": "Грубые габариты"
+          },
+          "note": ""
+        },
+        {
+          "id": "RQ-07",
+          "element": "E01",
+          "requirement": {
+            "requirement_id": "RQ-07",
+            "part_id": "NP-01",
+            "element_id": "E01",
+            "feature_type": "Габарит",
+            "locator": "От C (y=0) до противоположной плоскости",
+            "x_mm": "",
+            "y_mm": "68",
+            "z_mm": "",
+            "parameter": "Габарит_Y",
+            "nominal_or_limit": "68",
+            "lower_deviation": "-0.15",
+            "upper_deviation": "0.15",
+            "unit": "mm",
+            "reference_bases": "C",
+            "measurement_id": "INS-01",
+            "note": ""
+          },
+          "instrument": {
+            "resource_id": "INS-01",
+            "category": "Средство измерений",
+            "description": "Штангенциркуль 0…150 мм, шаг 0.02 мм",
+            "diameter_mm": "",
+            "work_length_mm": "",
+            "machine_ids": "Q01",
+            "note": "Грубые габариты"
+          },
+          "note": ""
+        },
+        {
+          "id": "RQ-08",
+          "element": "E01",
+          "requirement": {
+            "requirement_id": "RQ-08",
+            "part_id": "NP-01",
+            "element_id": "E01",
+            "feature_type": "Габарит",
+            "locator": "От A (z=0) до верхней плоскости",
+            "x_mm": "",
+            "y_mm": "",
+            "z_mm": "16",
+            "parameter": "Толщина_Z",
+            "nominal_or_limit": "16",
+            "lower_deviation": "-0.1",
+            "upper_deviation": "0.1",
+            "unit": "mm",
+            "reference_bases": "A",
+            "measurement_id": "INS-02",
+            "note": ""
+          },
+          "instrument": {
+            "resource_id": "INS-02",
+            "category": "Средство измерений",
+            "description": "Микрометр 0…25 мм, шаг 0.001 мм",
+            "diameter_mm": "",
+            "work_length_mm": "",
+            "machine_ids": "Q01",
+            "note": "Толщина"
+          },
+          "note": ""
+        },
+        {
+          "id": "RQ-09",
+          "element": "P01",
+          "requirement": {
+            "requirement_id": "RQ-09",
+            "part_id": "NP-01",
+            "element_id": "P01",
+            "feature_type": "Глухой карман",
+            "locator": "Открыт со стороны z=T. Координаты плоского дна и центра",
+            "x_mm": "50",
+            "y_mm": "35",
+            "z_mm": "11",
+            "parameter": "Ширина_X",
+            "nominal_or_limit": "46",
+            "lower_deviation": "-0.1",
+            "upper_deviation": "0.1",
+            "unit": "mm",
+            "reference_bases": "B",
+            "measurement_id": "INS-03",
+            "note": ""
+          },
+          "instrument": {
+            "resource_id": "INS-03",
+            "category": "Средство измерений",
+            "description": "Координатно-измерительная машина, 250×230×190 мм",
+            "diameter_mm": "",
+            "work_length_mm": "",
+            "machine_ids": "Q01",
+            "note": "Расширенная погрешность в учебном примере 0.003 мм, геометрия и координаты"
+          },
+          "note": ""
+        },
+        {
+          "id": "RQ-10",
+          "element": "P01",
+          "requirement": {
+            "requirement_id": "RQ-10",
+            "part_id": "NP-01",
+            "element_id": "P01",
+            "feature_type": "Глухой карман",
+            "locator": "Открыт со стороны z=T. Координаты плоского дна и центра",
+            "x_mm": "50",
+            "y_mm": "35",
+            "z_mm": "11",
+            "parameter": "Длина_Y",
+            "nominal_or_limit": "24",
+            "lower_deviation": "-0.1",
+            "upper_deviation": "0.1",
+            "unit": "mm",
+            "reference_bases": "C",
+            "measurement_id": "INS-03",
+            "note": ""
+          },
+          "instrument": {
+            "resource_id": "INS-03",
+            "category": "Средство измерений",
+            "description": "Координатно-измерительная машина, 250×230×190 мм",
+            "diameter_mm": "",
+            "work_length_mm": "",
+            "machine_ids": "Q01",
+            "note": "Расширенная погрешность в учебном примере 0.003 мм, геометрия и координаты"
+          },
+          "note": ""
+        },
+        {
+          "id": "RQ-11",
+          "element": "P01",
+          "requirement": {
+            "requirement_id": "RQ-11",
+            "part_id": "NP-01",
+            "element_id": "P01",
+            "feature_type": "Глухой карман",
+            "locator": "Открыт со стороны z=T. Координаты плоского дна и центра",
+            "x_mm": "50",
+            "y_mm": "35",
+            "z_mm": "11",
+            "parameter": "Глубина_от_верха",
+            "nominal_or_limit": "5",
+            "lower_deviation": "-0.1",
+            "upper_deviation": "0.1",
+            "unit": "mm",
+            "reference_bases": "A",
+            "measurement_id": "INS-03",
+            "note": ""
+          },
+          "instrument": {
+            "resource_id": "INS-03",
+            "category": "Средство измерений",
+            "description": "Координатно-измерительная машина, 250×230×190 мм",
+            "diameter_mm": "",
+            "work_length_mm": "",
+            "machine_ids": "Q01",
+            "note": "Расширенная погрешность в учебном примере 0.003 мм, геометрия и координаты"
+          },
+          "note": ""
+        },
+        {
+          "id": "RQ-12",
+          "element": "P01",
+          "requirement": {
+            "requirement_id": "RQ-12",
+            "part_id": "NP-01",
+            "element_id": "P01",
+            "feature_type": "Глухой карман",
+            "locator": "Открыт со стороны z=T. Координаты плоского дна и центра",
+            "x_mm": "50",
+            "y_mm": "35",
+            "z_mm": "11",
+            "parameter": "X_центра",
+            "nominal_or_limit": "50",
+            "lower_deviation": "-0.15",
+            "upper_deviation": "0.15",
+            "unit": "mm",
+            "reference_bases": "B",
+            "measurement_id": "INS-03",
+            "note": ""
+          },
+          "instrument": {
+            "resource_id": "INS-03",
+            "category": "Средство измерений",
+            "description": "Координатно-измерительная машина, 250×230×190 мм",
+            "diameter_mm": "",
+            "work_length_mm": "",
+            "machine_ids": "Q01",
+            "note": "Расширенная погрешность в учебном примере 0.003 мм, геометрия и координаты"
+          },
+          "note": ""
+        },
+        {
+          "id": "RQ-13",
+          "element": "P01",
+          "requirement": {
+            "requirement_id": "RQ-13",
+            "part_id": "NP-01",
+            "element_id": "P01",
+            "feature_type": "Глухой карман",
+            "locator": "Открыт со стороны z=T. Координаты плоского дна и центра",
+            "x_mm": "50",
+            "y_mm": "35",
+            "z_mm": "11",
+            "parameter": "Y_центра",
+            "nominal_or_limit": "35",
+            "lower_deviation": "-0.15",
+            "upper_deviation": "0.15",
+            "unit": "mm",
+            "reference_bases": "C",
+            "measurement_id": "INS-03",
+            "note": ""
+          },
+          "instrument": {
+            "resource_id": "INS-03",
+            "category": "Средство измерений",
+            "description": "Координатно-измерительная машина, 250×230×190 мм",
+            "diameter_mm": "",
+            "work_length_mm": "",
+            "machine_ids": "Q01",
+            "note": "Расширенная погрешность в учебном примере 0.003 мм, геометрия и координаты"
+          },
+          "note": ""
+        },
+        {
+          "id": "RQ-14",
+          "element": "P01",
+          "requirement": {
+            "requirement_id": "RQ-14",
+            "part_id": "NP-01",
+            "element_id": "P01",
+            "feature_type": "Глухой карман",
+            "locator": "Открыт со стороны z=T. Координаты плоского дна и центра",
+            "x_mm": "50",
+            "y_mm": "35",
+            "z_mm": "11",
+            "parameter": "Радиус_скруглений",
+            "nominal_or_limit": "5",
+            "lower_deviation": "-0.2",
+            "upper_deviation": "0.2",
+            "unit": "mm",
+            "reference_bases": "",
+            "measurement_id": "INS-03",
+            "note": ""
+          },
+          "instrument": {
+            "resource_id": "INS-03",
+            "category": "Средство измерений",
+            "description": "Координатно-измерительная машина, 250×230×190 мм",
+            "diameter_mm": "",
+            "work_length_mm": "",
+            "machine_ids": "Q01",
+            "note": "Расширенная погрешность в учебном примере 0.003 мм, геометрия и координаты"
+          },
+          "note": ""
+        },
+        {
+          "id": "RQ-15",
+          "element": "P01",
+          "requirement": {
+            "requirement_id": "RQ-15",
+            "part_id": "NP-01",
+            "element_id": "P01",
+            "feature_type": "Шероховатость",
+            "locator": "Дно кармана",
+            "x_mm": "50",
+            "y_mm": "35",
+            "z_mm": "11",
+            "parameter": "Ra_макс",
+            "nominal_or_limit": "3.2",
+            "lower_deviation": "",
+            "upper_deviation": "",
+            "unit": "um",
+            "reference_bases": "",
+            "measurement_id": "INS-05",
+            "note": ""
+          },
+          "instrument": {
+            "resource_id": "INS-05",
+            "category": "Средство измерений",
+            "description": "Профилометр, Ra 0.05…10 мкм",
+            "diameter_mm": "",
+            "work_length_mm": "",
+            "machine_ids": "Q01",
+            "note": "Щуп для плоскостей и отверстий ≥8 мм"
+          },
+          "note": ""
+        },
+        {
+          "id": "RQ-16",
+          "element": "H01",
+          "requirement": {
+            "requirement_id": "RQ-16",
+            "part_id": "NP-01",
+            "element_id": "H01",
+            "feature_type": "Сквозное отверстие",
+            "locator": "Ось параллельна Z. Координаты центра на верхней плоскости",
+            "x_mm": "16",
+            "y_mm": "12",
+            "z_mm": "16",
+            "parameter": "Диаметр",
+            "nominal_or_limit": "6.6",
+            "lower_deviation": "-0.1",
+            "upper_deviation": "0.1",
+            "unit": "mm",
+            "reference_bases": "",
+            "measurement_id": "INS-03",
+            "note": ""
+          },
+          "instrument": {
+            "resource_id": "INS-03",
+            "category": "Средство измерений",
+            "description": "Координатно-измерительная машина, 250×230×190 мм",
+            "diameter_mm": "",
+            "work_length_mm": "",
+            "machine_ids": "Q01",
+            "note": "Расширенная погрешность в учебном примере 0.003 мм, геометрия и координаты"
+          },
+          "note": ""
+        },
+        {
+          "id": "RQ-17",
+          "element": "H01",
+          "requirement": {
+            "requirement_id": "RQ-17",
+            "part_id": "NP-01",
+            "element_id": "H01",
+            "feature_type": "Сквозное отверстие",
+            "locator": "Ось параллельна Z. Координаты центра на верхней плоскости",
+            "x_mm": "16",
+            "y_mm": "12",
+            "z_mm": "16",
+            "parameter": "X_оси",
+            "nominal_or_limit": "16",
+            "lower_deviation": "-0.15",
+            "upper_deviation": "0.15",
+            "unit": "mm",
+            "reference_bases": "B",
+            "measurement_id": "INS-03",
+            "note": ""
+          },
+          "instrument": {
+            "resource_id": "INS-03",
+            "category": "Средство измерений",
+            "description": "Координатно-измерительная машина, 250×230×190 мм",
+            "diameter_mm": "",
+            "work_length_mm": "",
+            "machine_ids": "Q01",
+            "note": "Расширенная погрешность в учебном примере 0.003 мм, геометрия и координаты"
+          },
+          "note": ""
+        },
+        {
+          "id": "RQ-18",
+          "element": "H01",
+          "requirement": {
+            "requirement_id": "RQ-18",
+            "part_id": "NP-01",
+            "element_id": "H01",
+            "feature_type": "Сквозное отверстие",
+            "locator": "Ось параллельна Z. Координаты центра на верхней плоскости",
+            "x_mm": "16",
+            "y_mm": "12",
+            "z_mm": "16",
+            "parameter": "Y_оси",
+            "nominal_or_limit": "12",
+            "lower_deviation": "-0.15",
+            "upper_deviation": "0.15",
+            "unit": "mm",
+            "reference_bases": "C",
+            "measurement_id": "INS-03",
+            "note": ""
+          },
+          "instrument": {
+            "resource_id": "INS-03",
+            "category": "Средство измерений",
+            "description": "Координатно-измерительная машина, 250×230×190 мм",
+            "diameter_mm": "",
+            "work_length_mm": "",
+            "machine_ids": "Q01",
+            "note": "Расширенная погрешность в учебном примере 0.003 мм, геометрия и координаты"
+          },
+          "note": ""
+        },
+        {
+          "id": "RQ-19",
+          "element": "H02",
+          "requirement": {
+            "requirement_id": "RQ-19",
+            "part_id": "NP-01",
+            "element_id": "H02",
+            "feature_type": "Сквозное отверстие",
+            "locator": "Ось параллельна Z. Координаты центра на верхней плоскости",
+            "x_mm": "88",
+            "y_mm": "12",
+            "z_mm": "16",
+            "parameter": "Диаметр",
+            "nominal_or_limit": "6.6",
+            "lower_deviation": "-0.1",
+            "upper_deviation": "0.1",
+            "unit": "mm",
+            "reference_bases": "",
+            "measurement_id": "INS-03",
+            "note": ""
+          },
+          "instrument": {
+            "resource_id": "INS-03",
+            "category": "Средство измерений",
+            "description": "Координатно-измерительная машина, 250×230×190 мм",
+            "diameter_mm": "",
+            "work_length_mm": "",
+            "machine_ids": "Q01",
+            "note": "Расширенная погрешность в учебном примере 0.003 мм, геометрия и координаты"
+          },
+          "note": ""
+        },
+        {
+          "id": "RQ-20",
+          "element": "H02",
+          "requirement": {
+            "requirement_id": "RQ-20",
+            "part_id": "NP-01",
+            "element_id": "H02",
+            "feature_type": "Сквозное отверстие",
+            "locator": "Ось параллельна Z. Координаты центра на верхней плоскости",
+            "x_mm": "88",
+            "y_mm": "12",
+            "z_mm": "16",
+            "parameter": "X_оси",
+            "nominal_or_limit": "88",
+            "lower_deviation": "-0.15",
+            "upper_deviation": "0.15",
+            "unit": "mm",
+            "reference_bases": "B",
+            "measurement_id": "INS-03",
+            "note": ""
+          },
+          "instrument": {
+            "resource_id": "INS-03",
+            "category": "Средство измерений",
+            "description": "Координатно-измерительная машина, 250×230×190 мм",
+            "diameter_mm": "",
+            "work_length_mm": "",
+            "machine_ids": "Q01",
+            "note": "Расширенная погрешность в учебном примере 0.003 мм, геометрия и координаты"
+          },
+          "note": ""
+        },
+        {
+          "id": "RQ-21",
+          "element": "H02",
+          "requirement": {
+            "requirement_id": "RQ-21",
+            "part_id": "NP-01",
+            "element_id": "H02",
+            "feature_type": "Сквозное отверстие",
+            "locator": "Ось параллельна Z. Координаты центра на верхней плоскости",
+            "x_mm": "88",
+            "y_mm": "12",
+            "z_mm": "16",
+            "parameter": "Y_оси",
+            "nominal_or_limit": "12",
+            "lower_deviation": "-0.15",
+            "upper_deviation": "0.15",
+            "unit": "mm",
+            "reference_bases": "C",
+            "measurement_id": "INS-03",
+            "note": ""
+          },
+          "instrument": {
+            "resource_id": "INS-03",
+            "category": "Средство измерений",
+            "description": "Координатно-измерительная машина, 250×230×190 мм",
+            "diameter_mm": "",
+            "work_length_mm": "",
+            "machine_ids": "Q01",
+            "note": "Расширенная погрешность в учебном примере 0.003 мм, геометрия и координаты"
+          },
+          "note": ""
+        },
+        {
+          "id": "RQ-22",
+          "element": "H03",
+          "requirement": {
+            "requirement_id": "RQ-22",
+            "part_id": "NP-01",
+            "element_id": "H03",
+            "feature_type": "Сквозное отверстие",
+            "locator": "Ось параллельна Z. Координаты центра на верхней плоскости",
+            "x_mm": "16",
+            "y_mm": "56",
+            "z_mm": "16",
+            "parameter": "Диаметр",
+            "nominal_or_limit": "6.6",
+            "lower_deviation": "-0.1",
+            "upper_deviation": "0.1",
+            "unit": "mm",
+            "reference_bases": "",
+            "measurement_id": "INS-03",
+            "note": ""
+          },
+          "instrument": {
+            "resource_id": "INS-03",
+            "category": "Средство измерений",
+            "description": "Координатно-измерительная машина, 250×230×190 мм",
+            "diameter_mm": "",
+            "work_length_mm": "",
+            "machine_ids": "Q01",
+            "note": "Расширенная погрешность в учебном примере 0.003 мм, геометрия и координаты"
+          },
+          "note": ""
+        },
+        {
+          "id": "RQ-23",
+          "element": "H03",
+          "requirement": {
+            "requirement_id": "RQ-23",
+            "part_id": "NP-01",
+            "element_id": "H03",
+            "feature_type": "Сквозное отверстие",
+            "locator": "Ось параллельна Z. Координаты центра на верхней плоскости",
+            "x_mm": "16",
+            "y_mm": "56",
+            "z_mm": "16",
+            "parameter": "X_оси",
+            "nominal_or_limit": "16",
+            "lower_deviation": "-0.15",
+            "upper_deviation": "0.15",
+            "unit": "mm",
+            "reference_bases": "B",
+            "measurement_id": "INS-03",
+            "note": ""
+          },
+          "instrument": {
+            "resource_id": "INS-03",
+            "category": "Средство измерений",
+            "description": "Координатно-измерительная машина, 250×230×190 мм",
+            "diameter_mm": "",
+            "work_length_mm": "",
+            "machine_ids": "Q01",
+            "note": "Расширенная погрешность в учебном примере 0.003 мм, геометрия и координаты"
+          },
+          "note": ""
+        },
+        {
+          "id": "RQ-24",
+          "element": "H03",
+          "requirement": {
+            "requirement_id": "RQ-24",
+            "part_id": "NP-01",
+            "element_id": "H03",
+            "feature_type": "Сквозное отверстие",
+            "locator": "Ось параллельна Z. Координаты центра на верхней плоскости",
+            "x_mm": "16",
+            "y_mm": "56",
+            "z_mm": "16",
+            "parameter": "Y_оси",
+            "nominal_or_limit": "56",
+            "lower_deviation": "-0.15",
+            "upper_deviation": "0.15",
+            "unit": "mm",
+            "reference_bases": "C",
+            "measurement_id": "INS-03",
+            "note": ""
+          },
+          "instrument": {
+            "resource_id": "INS-03",
+            "category": "Средство измерений",
+            "description": "Координатно-измерительная машина, 250×230×190 мм",
+            "diameter_mm": "",
+            "work_length_mm": "",
+            "machine_ids": "Q01",
+            "note": "Расширенная погрешность в учебном примере 0.003 мм, геометрия и координаты"
+          },
+          "note": ""
+        },
+        {
+          "id": "RQ-25",
+          "element": "H04",
+          "requirement": {
+            "requirement_id": "RQ-25",
+            "part_id": "NP-01",
+            "element_id": "H04",
+            "feature_type": "Сквозное отверстие",
+            "locator": "Ось параллельна Z. Координаты центра на верхней плоскости",
+            "x_mm": "88",
+            "y_mm": "56",
+            "z_mm": "16",
+            "parameter": "Диаметр",
+            "nominal_or_limit": "10.0",
+            "lower_deviation": "0",
+            "upper_deviation": "0.015",
+            "unit": "mm",
+            "reference_bases": "",
+            "measurement_id": "INS-04",
+            "note": ""
+          },
+          "instrument": {
+            "resource_id": "INS-04",
+            "category": "Средство измерений",
+            "description": "Нутромер 8…12 мм, шаг 0.001 мм",
+            "diameter_mm": "",
+            "work_length_mm": "",
+            "machine_ids": "Q01",
+            "note": "Прецизионный диаметр H04"
+          },
+          "note": ""
+        },
+        {
+          "id": "RQ-26",
+          "element": "H04",
+          "requirement": {
+            "requirement_id": "RQ-26",
+            "part_id": "NP-01",
+            "element_id": "H04",
+            "feature_type": "Сквозное отверстие",
+            "locator": "Ось параллельна Z. Координаты центра на верхней плоскости",
+            "x_mm": "88",
+            "y_mm": "56",
+            "z_mm": "16",
+            "parameter": "X_оси",
+            "nominal_or_limit": "88",
+            "lower_deviation": "-0.1",
+            "upper_deviation": "0.1",
+            "unit": "mm",
+            "reference_bases": "B",
+            "measurement_id": "INS-03",
+            "note": ""
+          },
+          "instrument": {
+            "resource_id": "INS-03",
+            "category": "Средство измерений",
+            "description": "Координатно-измерительная машина, 250×230×190 мм",
+            "diameter_mm": "",
+            "work_length_mm": "",
+            "machine_ids": "Q01",
+            "note": "Расширенная погрешность в учебном примере 0.003 мм, геометрия и координаты"
+          },
+          "note": ""
+        },
+        {
+          "id": "RQ-27",
+          "element": "H04",
+          "requirement": {
+            "requirement_id": "RQ-27",
+            "part_id": "NP-01",
+            "element_id": "H04",
+            "feature_type": "Сквозное отверстие",
+            "locator": "Ось параллельна Z. Координаты центра на верхней плоскости",
+            "x_mm": "88",
+            "y_mm": "56",
+            "z_mm": "16",
+            "parameter": "Y_оси",
+            "nominal_or_limit": "56",
+            "lower_deviation": "-0.1",
+            "upper_deviation": "0.1",
+            "unit": "mm",
+            "reference_bases": "C",
+            "measurement_id": "INS-03",
+            "note": ""
+          },
+          "instrument": {
+            "resource_id": "INS-03",
+            "category": "Средство измерений",
+            "description": "Координатно-измерительная машина, 250×230×190 мм",
+            "diameter_mm": "",
+            "work_length_mm": "",
+            "machine_ids": "Q01",
+            "note": "Расширенная погрешность в учебном примере 0.003 мм, геометрия и координаты"
+          },
+          "note": ""
+        },
+        {
+          "id": "RQ-28",
+          "element": "H04",
+          "requirement": {
+            "requirement_id": "RQ-28",
+            "part_id": "NP-01",
+            "element_id": "H04",
+            "feature_type": "Шероховатость",
+            "locator": "Цилиндрическая поверхность",
+            "x_mm": "88",
+            "y_mm": "56",
+            "z_mm": "16",
+            "parameter": "Ra_макс",
+            "nominal_or_limit": "1.6",
+            "lower_deviation": "",
+            "upper_deviation": "",
+            "unit": "um",
+            "reference_bases": "",
+            "measurement_id": "INS-05",
+            "note": ""
+          },
+          "instrument": {
+            "resource_id": "INS-05",
+            "category": "Средство измерений",
+            "description": "Профилометр, Ra 0.05…10 мкм",
+            "diameter_mm": "",
+            "work_length_mm": "",
+            "machine_ids": "Q01",
+            "note": "Щуп для плоскостей и отверстий ≥8 мм"
+          },
+          "note": ""
+        },
+        {
+          "id": "RQ-29",
+          "element": "S01",
+          "requirement": {
+            "requirement_id": "RQ-29",
+            "part_id": "NP-01",
+            "element_id": "S01",
+            "feature_type": "Продольный уступ",
+            "locator": "По всей длине Y на верхней стороне у торца Xmax",
+            "x_mm": "98",
+            "y_mm": "",
+            "z_mm": "14",
+            "parameter": "Ширина_от_торца_Xmax",
+            "nominal_or_limit": "6",
+            "lower_deviation": "-0.1",
+            "upper_deviation": "0.1",
+            "unit": "mm",
+            "reference_bases": "A|B",
+            "measurement_id": "INS-03",
+            "note": ""
+          },
+          "instrument": {
+            "resource_id": "INS-03",
+            "category": "Средство измерений",
+            "description": "Координатно-измерительная машина, 250×230×190 мм",
+            "diameter_mm": "",
+            "work_length_mm": "",
+            "machine_ids": "Q01",
+            "note": "Расширенная погрешность в учебном примере 0.003 мм, геометрия и координаты"
+          },
+          "note": ""
+        },
+        {
+          "id": "RQ-30",
+          "element": "S01",
+          "requirement": {
+            "requirement_id": "RQ-30",
+            "part_id": "NP-01",
+            "element_id": "S01",
+            "feature_type": "Продольный уступ",
+            "locator": "По всей длине Y на верхней стороне у торца Xmax",
+            "x_mm": "98",
+            "y_mm": "",
+            "z_mm": "14",
+            "parameter": "Глубина_от_верха",
+            "nominal_or_limit": "2",
+            "lower_deviation": "-0.1",
+            "upper_deviation": "0.1",
+            "unit": "mm",
+            "reference_bases": "A|B",
+            "measurement_id": "INS-03",
+            "note": ""
+          },
+          "instrument": {
+            "resource_id": "INS-03",
+            "category": "Средство измерений",
+            "description": "Координатно-измерительная машина, 250×230×190 мм",
+            "diameter_mm": "",
+            "work_length_mm": "",
+            "machine_ids": "Q01",
+            "note": "Расширенная погрешность в учебном примере 0.003 мм, геометрия и координаты"
+          },
+          "note": ""
+        }
+      ]
+    }
+  },
+  "questions": [
+    "010 / OP10: какое оснащение или согласованный способ даст продолжить маршрут? Способ выполнить OP10 не обоснован. M01: исключён по A10_03; M02: исключён по A10_03"
+  ],
+  "feedback": [],
+  "norms": [
+    "N06",
+    "U02",
+    "U03",
+    "U04",
+    "U05"
+  ]
+}

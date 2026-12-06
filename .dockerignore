@@ -1,0 +1,24 @@
+**
+!Dockerfile
+!requirements.txt
+!index.html
+!app/
+!app/**
+!assets/
+!assets/**
+!data/
+!data/**
+!docs/
+!docs/**
+**/.DS_Store
+**/__pycache__/
+**/*.py[cod]
+**/.env
+**/.env.*
+
+# The private control bundle is loaded by the operator.
+data/parts/NP-K/
+data/scenarios/!A10_*
+docs/!A10_*
+**/*.key
+**/*-key.pem

@@ -1,0 +1,237 @@
+{
+  "label": "Учебный синтетический цех",
+  "operations": [
+    {
+      "operation_id": "TR-71",
+      "operation_name": "Фрезерование глухого отверстия снизу",
+      "method": "Фрезерование с винтовой интерполяцией",
+      "machine_ids": "M01|M02",
+      "transition_ids": "TR-P71",
+      "control": "Диаметр, глубина и координаты входа по A02",
+      "measurement_ids": "INS-03",
+      "setup_min_per_batch": "10",
+      "piece_min": "3.2",
+      "note": "Только для учебного синтетического цеха",
+      "blind_setup": {
+        "entry_side": "bottom",
+        "axis_signs": [
+          0,
+          0,
+          1
+        ],
+        "fixed_axis": 1,
+        "tilt_range_deg": [
+          0,
+          0
+        ],
+        "stock_margin_mm": [
+          20,
+          20,
+          36
+        ],
+        "positioning_error_mm": 0.02,
+        "angle_error_deg": 0.08,
+        "tool_clearance_mm": 1,
+        "radial_clearance_mm": 0.2,
+        "fixture_id": "TR-F01",
+        "holder_id": "TR-H01",
+        "setup": "Переустановить деталь базой A к шпинделю на подкладках TR-F01. Вывести ось отверстия по координатам A02."
+      }
+    },
+    {
+      "operation_id": "TR-72",
+      "operation_name": "Фрезерование бокового глухого отверстия",
+      "method": "Фрезерование с винтовой интерполяцией",
+      "machine_ids": "M01|M02",
+      "transition_ids": "TR-P72",
+      "control": "Диаметр, глубина и координаты входа по A02",
+      "measurement_ids": "INS-03",
+      "setup_min_per_batch": "12",
+      "piece_min": "4",
+      "note": "Только для учебного синтетического цеха",
+      "blind_setup": {
+        "entry_side": "side",
+        "axis_signs": [
+          1,
+          0,
+          0
+        ],
+        "fixed_axis": 1,
+        "tilt_range_deg": [
+          90,
+          90
+        ],
+        "stock_margin_mm": [
+          20,
+          20,
+          36
+        ],
+        "positioning_error_mm": 0.02,
+        "angle_error_deg": 0.08,
+        "tool_clearance_mm": 1,
+        "radial_clearance_mm": 0.2,
+        "fixture_id": "TR-F02",
+        "holder_id": "TR-H01",
+        "setup": "Закрепить деталь на угловой плите TR-F02 с входной гранью к шпинделю. Повернуть на 90° вокруг Y и вывести ось отверстия."
+      }
+    },
+    {
+      "operation_id": "TR-73",
+      "operation_name": "Фрезерование наклонного глухого отверстия",
+      "method": "Фрезерование с винтовой интерполяцией",
+      "machine_ids": "M01|M02",
+      "transition_ids": "TR-P73A|TR-P73",
+      "control": "Диаметр, глубина и координаты входа по A02",
+      "measurement_ids": "INS-03",
+      "setup_min_per_batch": "15",
+      "piece_min": "7",
+      "note": "Только для учебного синтетического цеха",
+      "blind_setup": {
+        "entry_side": "inclined",
+        "axis_signs": [
+          1,
+          0,
+          -1
+        ],
+        "fixed_axis": 1,
+        "tilt_range_deg": [
+          30,
+          60
+        ],
+        "stock_margin_mm": [
+          20,
+          20,
+          36
+        ],
+        "positioning_error_mm": 0.02,
+        "angle_error_deg": 0.08,
+        "tool_clearance_mm": 1,
+        "radial_clearance_mm": 0.2,
+        "fixture_id": "TR-F03",
+        "holder_id": "TR-H01",
+        "setup": "Установить деталь на наклонной плите TR-F03. По углу из STEP повернуть заготовку вокруг Y, совместить ось отверстия со шпинделем и зафиксировать наклон."
+      }
+    }
+  ],
+  "transitions": [
+    {
+      "transition_id": "TR-P71",
+      "operation_id": "TR-71",
+      "action": "Вывести фрезу на координаты входа, обработать отверстие винтовой интерполяцией и сформировать плоское дно. Проверить глубину вдоль оси.",
+      "tool_id": "TR-T03",
+      "fixture_ids": "TR-F01",
+      "cutting_resource_id": "TR-R03"
+    },
+    {
+      "transition_id": "TR-P72",
+      "operation_id": "TR-72",
+      "action": "Вывести фрезу на координаты входа, обработать отверстие винтовой интерполяцией и сформировать плоское дно. Проверить глубину вдоль оси.",
+      "tool_id": "TR-T04",
+      "fixture_ids": "TR-F02",
+      "cutting_resource_id": "TR-R04"
+    },
+    {
+      "transition_id": "TR-P73",
+      "operation_id": "TR-73",
+      "action": "Вывести фрезу на координаты входа, обработать отверстие винтовой интерполяцией и сформировать плоское дно. Проверить глубину вдоль оси.",
+      "tool_id": "TR-T03",
+      "fixture_ids": "TR-F03",
+      "cutting_resource_id": "TR-R03"
+    },
+    {
+      "transition_id": "TR-P73A",
+      "operation_id": "TR-73",
+      "action": "В наклонном установе отфрезеровать скошенную входную площадку до плоскости STEP. Проверить ориентацию поверхности и доступ к оси.",
+      "tool_id": "TR-T03",
+      "fixture_ids": "TR-F03",
+      "cutting_resource_id": "TR-R03",
+      "prepare_entry": true
+    }
+  ],
+  "resources": [
+    {
+      "resource_id": "TR-T03",
+      "category": "Режущий инструмент",
+      "description": "Центрорежущая концевая фреза Ø3 для плоского дна",
+      "diameter_mm": "3",
+      "work_length_mm": "16",
+      "machine_ids": "M01|M02",
+      "note": "Синтетическое допущение для учебного прогона",
+      "flat_bottom": true
+    },
+    {
+      "resource_id": "TR-T04",
+      "category": "Режущий инструмент",
+      "description": "Длинная центрорежущая фреза Ø4 для плоского дна",
+      "diameter_mm": "4",
+      "work_length_mm": "25",
+      "machine_ids": "M01|M02",
+      "note": "Синтетическое допущение для учебного прогона",
+      "flat_bottom": true
+    },
+    {
+      "resource_id": "TR-H01",
+      "category": "Вспомогательный инструмент",
+      "description": "Оправка ER для фрез Ø3–4 мм",
+      "diameter_mm": "",
+      "work_length_mm": "",
+      "machine_ids": "M01|M02",
+      "note": "Синтетическое допущение для учебного прогона"
+    },
+    {
+      "resource_id": "TR-F01",
+      "category": "Приспособление",
+      "description": "Низкие упоры и подкладки для доступа к базе A",
+      "diameter_mm": "",
+      "work_length_mm": "",
+      "machine_ids": "M01|M02",
+      "note": "Синтетическое допущение для учебного прогона"
+    },
+    {
+      "resource_id": "TR-F02",
+      "category": "Приспособление",
+      "description": "Угловая плита для поворота заготовки на 90° вокруг Y",
+      "diameter_mm": "",
+      "work_length_mm": "",
+      "machine_ids": "M01|M02",
+      "note": "Синтетическое допущение для учебного прогона"
+    },
+    {
+      "resource_id": "TR-F03",
+      "category": "Приспособление",
+      "description": "Регулируемая наклонная плита 30–60° с поворотом вокруг Y",
+      "diameter_mm": "",
+      "work_length_mm": "",
+      "machine_ids": "M01|M02",
+      "note": "Синтетическое допущение для учебного прогона"
+    }
+  ],
+  "modes": [
+    {
+      "cutting_resource_id": "TR-R03",
+      "material": "EN AW-6082 T6",
+      "tool_id": "TR-T03",
+      "machine_ids": "M01|M02",
+      "n_min_rpm": "4800",
+      "n_max_rpm": "6500",
+      "feed_min_mm_min": "45",
+      "feed_max_mm_min": "95",
+      "ap_min_mm": "0.2",
+      "ap_max_mm": "0.4",
+      "note": "Синтетический диапазон для учебного прогона"
+    },
+    {
+      "cutting_resource_id": "TR-R04",
+      "material": "EN AW-6082 T6",
+      "tool_id": "TR-T04",
+      "machine_ids": "M01|M02",
+      "n_min_rpm": "4300",
+      "n_max_rpm": "6000",
+      "feed_min_mm_min": "50",
+      "feed_max_mm_min": "110",
+      "ap_min_mm": "0.25",
+      "ap_max_mm": "0.5",
+      "note": "Синтетический диапазон для учебного прогона"
+    }
+  ]
+}

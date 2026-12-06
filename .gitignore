@@ -1,0 +1,30 @@
+/.r/
+/c/
+/_config/
+/.venv/
+/.env
+/.env.*
+!/.env.example
+__pycache__/
+
+# Local configuration, credentials and generated files
+.DS_Store
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+!/assets/certificates/mai-root.pem
+*.p12
+*.pfx
+*.py[cod]
+/Сдача/
+/data/parts/NP-K/
+/data/scenarios/!A10_*
+/docs/!A10_*
+
+# Keep only the three offline demos linked from index.html.
+/output/*
+!/output/np01/
+!/output/np01-after/
+!/output/np01-blocked/

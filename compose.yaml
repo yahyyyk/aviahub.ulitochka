@@ -1,0 +1,29 @@
+name: route-replacement-merged
+
+services:
+  app:
+    build: .
+    init: true
+    environment:
+      - CNC_LLM_PROVIDER
+      - CNC_LLM_BASE_URL
+      - CNC_LLM_MODEL
+      - CNC_LLM_API_KEY
+      - CNC_LLM_CA_FILE
+    ports:
+      - "127.0.0.1:${MVP_HOST_PORT:-8766}:8765"
+    volumes:
+      - output:/app/output
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "from urllib.request import urlopen; urlopen('http://127.0.0.1:8765/healthz', timeout=2).close()"
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+volumes:
+  output:

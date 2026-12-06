@@ -1,0 +1,2262 @@
+{
+  "job": {
+    "part_id": "NP-01",
+    "name": "NP-01 · Планка направляющая",
+    "material": "EN AW-6082 T6",
+    "stock": "Плита 108 × 72 × 20 мм",
+    "stock_mm": [
+      108.0,
+      72.0,
+      20.0
+    ],
+    "finished_mm": [
+      104.0,
+      68.0,
+      16.0
+    ],
+    "batch": 24,
+    "moment": "2026-11-28T09:00:00+03:00",
+    "fields": {
+      "Параметр": "Значение",
+      "Деталь": "NP-01 · Планка направляющая",
+      "Материал": "EN AW-6082 T6",
+      "Заготовка": "Плита 108 × 72 × 20 мм",
+      "Габариты детали": "104 × 68 × 16 мм",
+      "Партия": "24 шт.",
+      "Элементы": "Карман с плоским дном, четыре сквозных отверстия и продольный уступ.",
+      "Оснащение и режимы": "Справочники A05 и A06 в папке «00_Общие_материалы».",
+      "Момент прогноза": "28.11.2026 09:00 мск. Горизонт — 24 часа."
+    }
+  },
+  "sources": {
+    "STEP": {
+      "path": "data/parts/NP-01/NP-01.step",
+      "file": "NP-01.step",
+      "sha256": "71988d871b1962f94601bda7ee9c03d80f67891ccafdefd07ae64621c14adc1a"
+    },
+    "A02": {
+      "path": "data/parts/NP-01/NP-01_Требования.csv",
+      "file": "NP-01_Требования.csv",
+      "sha256": "a5ead0365062dc95a551bdcf4fedb7579dfd451c137457b589a9a75556383adc"
+    },
+    "A03": {
+      "path": "data/parts/NP-01/NP-01_Задание.docx",
+      "file": "NP-01_Задание.docx",
+      "sha256": "ca151733486cfc27530029b403635f0dc03debf538278e9dc85b762669daa03a"
+    },
+    "A10_03": {
+      "path": "data/scenarios/NP-01_Проверка_без_замены.csv",
+      "file": "NP-01_Проверка_без_замены.csv",
+      "sha256": "b2e745c835dfe0b9d0d9323b8df63e8e9821f210fb250b93b16fbe574aabc6f2"
+    },
+    "A04": {
+      "path": "data/common/02_Нормативы_и_справочники/!A04_Нормативные_выдержки_и_правила_цеха.docx",
+      "file": "!A04_Нормативные_выдержки_и_правила_цеха.docx",
+      "sha256": "fca809ed55019e52d91f9bddcccb95313896617a08a8096df03499319af33578"
+    },
+    "A07_01": {
+      "path": "data/common/03_Формы/!A07_01_Формы_МК_ОК_КЭ_и_пример.docx",
+      "file": "!A07_01_Формы_МК_ОК_КЭ_и_пример.docx",
+      "sha256": "f36189b6a611afa03781c514233aa576ca3fb02154dce1e327ac8190562e2f0c"
+    },
+    "A07_02": {
+      "path": "data/common/03_Формы/!A07_02_Форма_сводки_прогноза.docx",
+      "file": "!A07_02_Форма_сводки_прогноза.docx",
+      "sha256": "4044a1a3f9f1e1e3301068a899b85950bc2b650b7ec61f6cd68126feb22f8b6f"
+    },
+    "A05_01": {
+      "path": "data/common/02_Нормативы_и_справочники/!A05_01_Оборудование.csv",
+      "file": "!A05_01_Оборудование.csv",
+      "sha256": "e2ceff66abccc03874bf89ba1b650220f40a23d51b07a2cc9c81d32e45a23195"
+    },
+    "A05_02": {
+      "path": "data/common/02_Нормативы_и_справочники/!A05_02_Операции.csv",
+      "file": "!A05_02_Операции.csv",
+      "sha256": "b684c77825c7ceebc2a8ef172ba32fbd0f7985b2605147ac3abd69bdb7630d5a"
+    },
+    "A05_03": {
+      "path": "data/common/02_Нормативы_и_справочники/!A05_03_Переходы.csv",
+      "file": "!A05_03_Переходы.csv",
+      "sha256": "fc36141c5f9321d7f2a73f249746e5bec32d1026f25c85928bc49c0a7ae212f9"
+    },
+    "A06_01": {
+      "path": "data/common/02_Нормативы_и_справочники/!A06_01_Оснастка.csv",
+      "file": "!A06_01_Оснастка.csv",
+      "sha256": "72870aa09a6f519ff43276bcb3bbe4d3e559d2c5c8b1449ee386ec6694e011e3"
+    },
+    "A06_02": {
+      "path": "data/common/02_Нормативы_и_справочники/!A06_02_Режимы.csv",
+      "file": "!A06_02_Режимы.csv",
+      "sha256": "259f8989e77785a16edd5e84b5a2075e76ad83b9b36c5b5337e50eede03bfdad"
+    },
+    "A08": {
+      "path": "data/common/04_Данные_ML/!A08_История_показаний.csv",
+      "file": "!A08_История_показаний.csv",
+      "sha256": "148dba6af4b800eb093d9ac73b967a0931c08d6406a4ab1d31f9d8cb42dc5eaa"
+    },
+    "A09": {
+      "path": "data/common/04_Данные_ML/!A09_Журнал_событий.csv",
+      "file": "!A09_Журнал_событий.csv",
+      "sha256": "4a84795b346731f81ddc59a5c99fefe70876466e4b0d4f9cafd822a2d1685592"
+    }
+  },
+  "geometry": {
+    "dimensions_mm": [
+      104.0,
+      68.0,
+      16.0
+    ],
+    "bounds_mm": [
+      [
+        0.0,
+        104.0
+      ],
+      [
+        0.0,
+        68.0
+      ],
+      [
+        0.0,
+        16.0
+      ]
+    ],
+    "features": [
+      {
+        "kind": "pocket",
+        "step_ids": [
+          1049,
+          1125,
+          1175,
+          1225,
+          1274,
+          1323,
+          1373,
+          1423,
+          1504
+        ],
+        "x": 50.0,
+        "y": 35.0,
+        "z": 11.0,
+        "side": "top",
+        "width": 46.0,
+        "length": 24.0,
+        "depth": 5.0,
+        "radii": [
+          5.0
+        ],
+        "rectangle": [
+          27.0,
+          23.0,
+          73.0,
+          47.0
+        ],
+        "evidence": "дно #1504, 4 стенки, дуги переходов [1125, 1175, 1323, 1373]"
+      },
+      {
+        "kind": "hole",
+        "step_ids": [
+          995
+        ],
+        "x": 16.0,
+        "y": 12.0,
+        "radius": 3.3,
+        "diameter": 6.6,
+        "z_range": [
+          0.0,
+          16.0
+        ],
+        "depth": 16.0,
+        "evidence": "ось (16; 12), Ø6.6, грани по кромкам [269, 789]",
+        "side": "top",
+        "through": true
+      },
+      {
+        "kind": "hole",
+        "step_ids": [
+          1022
+        ],
+        "x": 88.0,
+        "y": 12.0,
+        "radius": 3.3,
+        "diameter": 6.6,
+        "z_range": [
+          0.0,
+          16.0
+        ],
+        "depth": 16.0,
+        "evidence": "ось (88; 12), Ø6.6, грани по кромкам [269, 789]",
+        "side": "top",
+        "through": true
+      },
+      {
+        "kind": "hole",
+        "step_ids": [
+          1450
+        ],
+        "x": 16.0,
+        "y": 56.0,
+        "radius": 3.3,
+        "diameter": 6.6,
+        "z_range": [
+          0.0,
+          16.0
+        ],
+        "depth": 16.0,
+        "evidence": "ось (16; 56), Ø6.6, грани по кромкам [269, 789]",
+        "side": "top",
+        "through": true
+      },
+      {
+        "kind": "hole",
+        "step_ids": [
+          1477
+        ],
+        "x": 88.0,
+        "y": 56.0,
+        "radius": 5.0,
+        "diameter": 10.0,
+        "z_range": [
+          0.0,
+          16.0
+        ],
+        "depth": 16.0,
+        "evidence": "ось (88; 56), Ø10, грани по кромкам [269, 789]",
+        "side": "top",
+        "through": true
+      },
+      {
+        "kind": "ledge",
+        "step_ids": [
+          961,
+          988
+        ],
+        "x": 98.0,
+        "z": 14.0,
+        "side": "top",
+        "width": 6.0,
+        "depth": 2.0,
+        "evidence": "горизонтальная площадка и соседняя стенка у Xmax"
+      },
+      {
+        "kind": "fillet",
+        "step_ids": [
+          1125
+        ],
+        "x": 32.0,
+        "y": 42.0,
+        "radius": 5.0,
+        "z_range": [
+          11.0,
+          16.0
+        ],
+        "evidence": "ось (32; 42), Ø10, грани по кромкам [269, 1049, 1225, 1504]"
+      },
+      {
+        "kind": "fillet",
+        "step_ids": [
+          1175
+        ],
+        "x": 32.0,
+        "y": 28.0,
+        "radius": 5.0,
+        "z_range": [
+          11.0,
+          16.0
+        ],
+        "evidence": "ось (32; 28), Ø10, грани по кромкам [269, 1049, 1274, 1504]"
+      },
+      {
+        "kind": "fillet",
+        "step_ids": [
+          1323
+        ],
+        "x": 68.0,
+        "y": 42.0,
+        "radius": 5.0,
+        "z_range": [
+          11.0,
+          16.0
+        ],
+        "evidence": "ось (68; 42), Ø10, грани по кромкам [269, 1225, 1423, 1504]"
+      },
+      {
+        "kind": "fillet",
+        "step_ids": [
+          1373
+        ],
+        "x": 68.0,
+        "y": 28.0,
+        "radius": 5.0,
+        "z_range": [
+          11.0,
+          16.0
+        ],
+        "evidence": "ось (68; 28), Ø10, грани по кромкам [269, 1274, 1423, 1504]"
+      }
+    ],
+    "elements": {
+      "A": {
+        "kind": "datum",
+        "step_ids": [
+          789
+        ],
+        "evidence": "плоскость A на нулевой отметке",
+        "status": "matched",
+        "requirements": [
+          {
+            "requirement_id": "RQ-01",
+            "part_id": "NP-01",
+            "element_id": "A",
+            "feature_type": "Базовая поверхность",
+            "locator": "Нижняя плоскость z=0",
+            "x_mm": "",
+            "y_mm": "",
+            "z_mm": "0",
+            "parameter": "Обозначение базы",
+            "nominal_or_limit": "A",
+            "lower_deviation": "",
+            "upper_deviation": "",
+            "unit": "",
+            "reference_bases": "",
+            "measurement_id": "INS-03",
+            "note": "База исходных размеров. На учебной модели A — плоскость."
+          },
+          {
+            "requirement_id": "RQ-04",
+            "part_id": "NP-01",
+            "element_id": "A",
+            "feature_type": "Допуск формы",
+            "locator": "Нижняя плоскость z=0",
+            "x_mm": "",
+            "y_mm": "",
+            "z_mm": "0",
+            "parameter": "Плоскостность_макс",
+            "nominal_or_limit": "0.1",
+            "lower_deviation": "",
+            "upper_deviation": "",
+            "unit": "mm",
+            "reference_bases": "",
+            "measurement_id": "INS-03",
+            "note": "Предельное значение"
+          },
+          {
+            "requirement_id": "RQ-05",
+            "part_id": "NP-01",
+            "element_id": "A",
+            "feature_type": "Шероховатость",
+            "locator": "Нижняя плоскость z=0",
+            "x_mm": "",
+            "y_mm": "",
+            "z_mm": "0",
+            "parameter": "Ra_макс",
+            "nominal_or_limit": "3.2",
+            "lower_deviation": "",
+            "upper_deviation": "",
+            "unit": "um",
+            "reference_bases": "",
+            "measurement_id": "INS-05",
+            "note": ""
+          }
+        ]
+      },
+      "B": {
+        "kind": "datum",
+        "step_ids": [
+          17
+        ],
+        "evidence": "плоскость B на нулевой отметке",
+        "status": "matched",
+        "requirements": [
+          {
+            "requirement_id": "RQ-02",
+            "part_id": "NP-01",
+            "element_id": "B",
+            "feature_type": "Базовая поверхность",
+            "locator": "Боковая плоскость x=0",
+            "x_mm": "0",
+            "y_mm": "",
+            "z_mm": "",
+            "parameter": "Обозначение базы",
+            "nominal_or_limit": "B",
+            "lower_deviation": "",
+            "upper_deviation": "",
+            "unit": "",
+            "reference_bases": "A",
+            "measurement_id": "INS-03",
+            "note": "Отсчёт координат X"
+          }
+        ]
+      },
+      "C": {
+        "kind": "datum",
+        "step_ids": [
+          137
+        ],
+        "evidence": "плоскость C на нулевой отметке",
+        "status": "matched",
+        "requirements": [
+          {
+            "requirement_id": "RQ-03",
+            "part_id": "NP-01",
+            "element_id": "C",
+            "feature_type": "Базовая поверхность",
+            "locator": "Боковая плоскость y=0",
+            "x_mm": "",
+            "y_mm": "0",
+            "z_mm": "",
+            "parameter": "Обозначение базы",
+            "nominal_or_limit": "C",
+            "lower_deviation": "",
+            "upper_deviation": "",
+            "unit": "",
+            "reference_bases": "A|B",
+            "measurement_id": "INS-03",
+            "note": "Отсчёт координат Y"
+          }
+        ]
+      },
+      "E01": {
+        "kind": "envelope",
+        "step_ids": [
+          17,
+          137,
+          269,
+          694,
+          789,
+          936
+        ],
+        "evidence": "ограничивающие плоскости STEP, [104.0, 68.0, 16.0] мм",
+        "status": "matched",
+        "requirements": [
+          {
+            "requirement_id": "RQ-06",
+            "part_id": "NP-01",
+            "element_id": "E01",
+            "feature_type": "Габарит",
+            "locator": "От B (x=0) до противоположной плоскости",
+            "x_mm": "104",
+            "y_mm": "",
+            "z_mm": "",
+            "parameter": "Габарит_X",
+            "nominal_or_limit": "104",
+            "lower_deviation": "-0.15",
+            "upper_deviation": "0.15",
+            "unit": "mm",
+            "reference_bases": "B",
+            "measurement_id": "INS-01",
+            "note": ""
+          },
+          {
+            "requirement_id": "RQ-07",
+            "part_id": "NP-01",
+            "element_id": "E01",
+            "feature_type": "Габарит",
+            "locator": "От C (y=0) до противоположной плоскости",
+            "x_mm": "",
+            "y_mm": "68",
+            "z_mm": "",
+            "parameter": "Габарит_Y",
+            "nominal_or_limit": "68",
+            "lower_deviation": "-0.15",
+            "upper_deviation": "0.15",
+            "unit": "mm",
+            "reference_bases": "C",
+            "measurement_id": "INS-01",
+            "note": ""
+          },
+          {
+            "requirement_id": "RQ-08",
+            "part_id": "NP-01",
+            "element_id": "E01",
+            "feature_type": "Габарит",
+            "locator": "От A (z=0) до верхней плоскости",
+            "x_mm": "",
+            "y_mm": "",
+            "z_mm": "16",
+            "parameter": "Толщина_Z",
+            "nominal_or_limit": "16",
+            "lower_deviation": "-0.1",
+            "upper_deviation": "0.1",
+            "unit": "mm",
+            "reference_bases": "A",
+            "measurement_id": "INS-02",
+            "note": ""
+          }
+        ]
+      },
+      "P01": {
+        "kind": "pocket",
+        "step_ids": [
+          1049,
+          1125,
+          1175,
+          1225,
+          1274,
+          1323,
+          1373,
+          1423,
+          1504
+        ],
+        "x": 50.0,
+        "y": 35.0,
+        "z": 11.0,
+        "side": "top",
+        "width": 46.0,
+        "length": 24.0,
+        "depth": 5.0,
+        "radii": [
+          5.0
+        ],
+        "rectangle": [
+          27.0,
+          23.0,
+          73.0,
+          47.0
+        ],
+        "evidence": "дно #1504, 4 стенки, дуги переходов [1125, 1175, 1323, 1373]",
+        "status": "matched",
+        "requirements": [
+          {
+            "requirement_id": "RQ-09",
+            "part_id": "NP-01",
+            "element_id": "P01",
+            "feature_type": "Глухой карман",
+            "locator": "Открыт со стороны z=T. Координаты плоского дна и центра",
+            "x_mm": "50",
+            "y_mm": "35",
+            "z_mm": "11",
+            "parameter": "Ширина_X",
+            "nominal_or_limit": "46",
+            "lower_deviation": "-0.1",
+            "upper_deviation": "0.1",
+            "unit": "mm",
+            "reference_bases": "B",
+            "measurement_id": "INS-03",
+            "note": ""
+          },
+          {
+            "requirement_id": "RQ-10",
+            "part_id": "NP-01",
+            "element_id": "P01",
+            "feature_type": "Глухой карман",
+            "locator": "Открыт со стороны z=T. Координаты плоского дна и центра",
+            "x_mm": "50",
+            "y_mm": "35",
+            "z_mm": "11",
+            "parameter": "Длина_Y",
+            "nominal_or_limit": "24",
+            "lower_deviation": "-0.1",
+            "upper_deviation": "0.1",
+            "unit": "mm",
+            "reference_bases": "C",
+            "measurement_id": "INS-03",
+            "note": ""
+          },
+          {
+            "requirement_id": "RQ-11",
+            "part_id": "NP-01",
+            "element_id": "P01",
+            "feature_type": "Глухой карман",
+            "locator": "Открыт со стороны z=T. Координаты плоского дна и центра",
+            "x_mm": "50",
+            "y_mm": "35",
+            "z_mm": "11",
+            "parameter": "Глубина_от_верха",
+            "nominal_or_limit": "5",
+            "lower_deviation": "-0.1",
+            "upper_deviation": "0.1",
+            "unit": "mm",
+            "reference_bases": "A",
+            "measurement_id": "INS-03",
+            "note": ""
+          },
+          {
+            "requirement_id": "RQ-12",
+            "part_id": "NP-01",
+            "element_id": "P01",
+            "feature_type": "Глухой карман",
+            "locator": "Открыт со стороны z=T. Координаты плоского дна и центра",
+            "x_mm": "50",
+            "y_mm": "35",
+            "z_mm": "11",
+            "parameter": "X_центра",
+            "nominal_or_limit": "50",
+            "lower_deviation": "-0.15",
+            "upper_deviation": "0.15",
+            "unit": "mm",
+            "reference_bases": "B",
+            "measurement_id": "INS-03",
+            "note": ""
+          },
+          {
+            "requirement_id": "RQ-13",
+            "part_id": "NP-01",
+            "element_id": "P01",
+            "feature_type": "Глухой карман",
+            "locator": "Открыт со стороны z=T. Координаты плоского дна и центра",
+            "x_mm": "50",
+            "y_mm": "35",
+            "z_mm": "11",
+            "parameter": "Y_центра",
+            "nominal_or_limit": "35",
+            "lower_deviation": "-0.15",
+            "upper_deviation": "0.15",
+            "unit": "mm",
+            "reference_bases": "C",
+            "measurement_id": "INS-03",
+            "note": ""
+          },
+          {
+            "requirement_id": "RQ-14",
+            "part_id": "NP-01",
+            "element_id": "P01",
+            "feature_type": "Глухой карман",
+            "locator": "Открыт со стороны z=T. Координаты плоского дна и центра",
+            "x_mm": "50",
+            "y_mm": "35",
+            "z_mm": "11",
+            "parameter": "Радиус_скруглений",
+            "nominal_or_limit": "5",
+            "lower_deviation": "-0.2",
+            "upper_deviation": "0.2",
+            "unit": "mm",
+            "reference_bases": "",
+            "measurement_id": "INS-03",
+            "note": ""
+          },
+          {
+            "requirement_id": "RQ-15",
+            "part_id": "NP-01",
+            "element_id": "P01",
+            "feature_type": "Шероховатость",
+            "locator": "Дно кармана",
+            "x_mm": "50",
+            "y_mm": "35",
+            "z_mm": "11",
+            "parameter": "Ra_макс",
+            "nominal_or_limit": "3.2",
+            "lower_deviation": "",
+            "upper_deviation": "",
+            "unit": "um",
+            "reference_bases": "",
+            "measurement_id": "INS-05",
+            "note": ""
+          }
+        ]
+      },
+      "H01": {
+        "kind": "hole",
+        "step_ids": [
+          995
+        ],
+        "x": 16.0,
+        "y": 12.0,
+        "radius": 3.3,
+        "diameter": 6.6,
+        "z_range": [
+          0.0,
+          16.0
+        ],
+        "depth": 16.0,
+        "evidence": "ось (16; 12), Ø6.6, грани по кромкам [269, 789]",
+        "side": "top",
+        "through": true,
+        "status": "matched",
+        "requirements": [
+          {
+            "requirement_id": "RQ-16",
+            "part_id": "NP-01",
+            "element_id": "H01",
+            "feature_type": "Сквозное отверстие",
+            "locator": "Ось параллельна Z. Координаты центра на верхней плоскости",
+            "x_mm": "16",
+            "y_mm": "12",
+            "z_mm": "16",
+            "parameter": "Диаметр",
+            "nominal_or_limit": "6.6",
+            "lower_deviation": "-0.1",
+            "upper_deviation": "0.1",
+            "unit": "mm",
+            "reference_bases": "",
+            "measurement_id": "INS-03",
+            "note": ""
+          },
+          {
+            "requirement_id": "RQ-17",
+            "part_id": "NP-01",
+            "element_id": "H01",
+            "feature_type": "Сквозное отверстие",
+            "locator": "Ось параллельна Z. Координаты центра на верхней плоскости",
+            "x_mm": "16",
+            "y_mm": "12",
+            "z_mm": "16",
+            "parameter": "X_оси",
+            "nominal_or_limit": "16",
+            "lower_deviation": "-0.15",
+            "upper_deviation": "0.15",
+            "unit": "mm",
+            "reference_bases": "B",
+            "measurement_id": "INS-03",
+            "note": ""
+          },
+          {
+            "requirement_id": "RQ-18",
+            "part_id": "NP-01",
+            "element_id": "H01",
+            "feature_type": "Сквозное отверстие",
+            "locator": "Ось параллельна Z. Координаты центра на верхней плоскости",
+            "x_mm": "16",
+            "y_mm": "12",
+            "z_mm": "16",
+            "parameter": "Y_оси",
+            "nominal_or_limit": "12",
+            "lower_deviation": "-0.15",
+            "upper_deviation": "0.15",
+            "unit": "mm",
+            "reference_bases": "C",
+            "measurement_id": "INS-03",
+            "note": ""
+          }
+        ]
+      },
+      "H02": {
+        "kind": "hole",
+        "step_ids": [
+          1022
+        ],
+        "x": 88.0,
+        "y": 12.0,
+        "radius": 3.3,
+        "diameter": 6.6,
+        "z_range": [
+          0.0,
+          16.0
+        ],
+        "depth": 16.0,
+        "evidence": "ось (88; 12), Ø6.6, грани по кромкам [269, 789]",
+        "side": "top",
+        "through": true,
+        "status": "matched",
+        "requirements": [
+          {
+            "requirement_id": "RQ-19",
+            "part_id": "NP-01",
+            "element_id": "H02",
+            "feature_type": "Сквозное отверстие",
+            "locator": "Ось параллельна Z. Координаты центра на верхней плоскости",
+            "x_mm": "88",
+            "y_mm": "12",
+            "z_mm": "16",
+            "parameter": "Диаметр",
+            "nominal_or_limit": "6.6",
+            "lower_deviation": "-0.1",
+            "upper_deviation": "0.1",
+            "unit": "mm",
+            "reference_bases": "",
+            "measurement_id": "INS-03",
+            "note": ""
+          },
+          {
+            "requirement_id": "RQ-20",
+            "part_id": "NP-01",
+            "element_id": "H02",
+            "feature_type": "Сквозное отверстие",
+            "locator": "Ось параллельна Z. Координаты центра на верхней плоскости",
+            "x_mm": "88",
+            "y_mm": "12",
+            "z_mm": "16",
+            "parameter": "X_оси",
+            "nominal_or_limit": "88",
+            "lower_deviation": "-0.15",
+            "upper_deviation": "0.15",
+            "unit": "mm",
+            "reference_bases": "B",
+            "measurement_id": "INS-03",
+            "note": ""
+          },
+          {
+            "requirement_id": "RQ-21",
+            "part_id": "NP-01",
+            "element_id": "H02",
+            "feature_type": "Сквозное отверстие",
+            "locator": "Ось параллельна Z. Координаты центра на верхней плоскости",
+            "x_mm": "88",
+            "y_mm": "12",
+            "z_mm": "16",
+            "parameter": "Y_оси",
+            "nominal_or_limit": "12",
+            "lower_deviation": "-0.15",
+            "upper_deviation": "0.15",
+            "unit": "mm",
+            "reference_bases": "C",
+            "measurement_id": "INS-03",
+            "note": ""
+          }
+        ]
+      },
+      "H03": {
+        "kind": "hole",
+        "step_ids": [
+          1450
+        ],
+        "x": 16.0,
+        "y": 56.0,
+        "radius": 3.3,
+        "diameter": 6.6,
+        "z_range": [
+          0.0,
+          16.0
+        ],
+        "depth": 16.0,
+        "evidence": "ось (16; 56), Ø6.6, грани по кромкам [269, 789]",
+        "side": "top",
+        "through": true,
+        "status": "matched",
+        "requirements": [
+          {
+            "requirement_id": "RQ-22",
+            "part_id": "NP-01",
+            "element_id": "H03",
+            "feature_type": "Сквозное отверстие",
+            "locator": "Ось параллельна Z. Координаты центра на верхней плоскости",
+            "x_mm": "16",
+            "y_mm": "56",
+            "z_mm": "16",
+            "parameter": "Диаметр",
+            "nominal_or_limit": "6.6",
+            "lower_deviation": "-0.1",
+            "upper_deviation": "0.1",
+            "unit": "mm",
+            "reference_bases": "",
+            "measurement_id": "INS-03",
+            "note": ""
+          },
+          {
+            "requirement_id": "RQ-23",
+            "part_id": "NP-01",
+            "element_id": "H03",
+            "feature_type": "Сквозное отверстие",
+            "locator": "Ось параллельна Z. Координаты центра на верхней плоскости",
+            "x_mm": "16",
+            "y_mm": "56",
+            "z_mm": "16",
+            "parameter": "X_оси",
+            "nominal_or_limit": "16",
+            "lower_deviation": "-0.15",
+            "upper_deviation": "0.15",
+            "unit": "mm",
+            "reference_bases": "B",
+            "measurement_id": "INS-03",
+            "note": ""
+          },
+          {
+            "requirement_id": "RQ-24",
+            "part_id": "NP-01",
+            "element_id": "H03",
+            "feature_type": "Сквозное отверстие",
+            "locator": "Ось параллельна Z. Координаты центра на верхней плоскости",
+            "x_mm": "16",
+            "y_mm": "56",
+            "z_mm": "16",
+            "parameter": "Y_оси",
+            "nominal_or_limit": "56",
+            "lower_deviation": "-0.15",
+            "upper_deviation": "0.15",
+            "unit": "mm",
+            "reference_bases": "C",
+            "measurement_id": "INS-03",
+            "note": ""
+          }
+        ]
+      },
+      "H04": {
+        "kind": "hole",
+        "step_ids": [
+          1477
+        ],
+        "x": 88.0,
+        "y": 56.0,
+        "radius": 5.0,
+        "diameter": 10.0,
+        "z_range": [
+          0.0,
+          16.0
+        ],
+        "depth": 16.0,
+        "evidence": "ось (88; 56), Ø10, грани по кромкам [269, 789]",
+        "side": "top",
+        "through": true,
+        "status": "matched",
+        "requirements": [
+          {
+            "requirement_id": "RQ-25",
+            "part_id": "NP-01",
+            "element_id": "H04",
+            "feature_type": "Сквозное отверстие",
+            "locator": "Ось параллельна Z. Координаты центра на верхней плоскости",
+            "x_mm": "88",
+            "y_mm": "56",
+            "z_mm": "16",
+            "parameter": "Диаметр",
+            "nominal_or_limit": "10.0",
+            "lower_deviation": "0",
+            "upper_deviation": "0.015",
+            "unit": "mm",
+            "reference_bases": "",
+            "measurement_id": "INS-04",
+            "note": ""
+          },
+          {
+            "requirement_id": "RQ-26",
+            "part_id": "NP-01",
+            "element_id": "H04",
+            "feature_type": "Сквозное отверстие",
+            "locator": "Ось параллельна Z. Координаты центра на верхней плоскости",
+            "x_mm": "88",
+            "y_mm": "56",
+            "z_mm": "16",
+            "parameter": "X_оси",
+            "nominal_or_limit": "88",
+            "lower_deviation": "-0.1",
+            "upper_deviation": "0.1",
+            "unit": "mm",
+            "reference_bases": "B",
+            "measurement_id": "INS-03",
+            "note": ""
+          },
+          {
+            "requirement_id": "RQ-27",
+            "part_id": "NP-01",
+            "element_id": "H04",
+            "feature_type": "Сквозное отверстие",
+            "locator": "Ось параллельна Z. Координаты центра на верхней плоскости",
+            "x_mm": "88",
+            "y_mm": "56",
+            "z_mm": "16",
+            "parameter": "Y_оси",
+            "nominal_or_limit": "56",
+            "lower_deviation": "-0.1",
+            "upper_deviation": "0.1",
+            "unit": "mm",
+            "reference_bases": "C",
+            "measurement_id": "INS-03",
+            "note": ""
+          },
+          {
+            "requirement_id": "RQ-28",
+            "part_id": "NP-01",
+            "element_id": "H04",
+            "feature_type": "Шероховатость",
+            "locator": "Цилиндрическая поверхность",
+            "x_mm": "88",
+            "y_mm": "56",
+            "z_mm": "16",
+            "parameter": "Ra_макс",
+            "nominal_or_limit": "1.6",
+            "lower_deviation": "",
+            "upper_deviation": "",
+            "unit": "um",
+            "reference_bases": "",
+            "measurement_id": "INS-05",
+            "note": ""
+          }
+        ]
+      },
+      "S01": {
+        "kind": "ledge",
+        "step_ids": [
+          961,
+          988
+        ],
+        "x": 98.0,
+        "z": 14.0,
+        "side": "top",
+        "width": 6.0,
+        "depth": 2.0,
+        "evidence": "горизонтальная площадка и соседняя стенка у Xmax",
+        "status": "matched",
+        "requirements": [
+          {
+            "requirement_id": "RQ-29",
+            "part_id": "NP-01",
+            "element_id": "S01",
+            "feature_type": "Продольный уступ",
+            "locator": "По всей длине Y на верхней стороне у торца Xmax",
+            "x_mm": "98",
+            "y_mm": "",
+            "z_mm": "14",
+            "parameter": "Ширина_от_торца_Xmax",
+            "nominal_or_limit": "6",
+            "lower_deviation": "-0.1",
+            "upper_deviation": "0.1",
+            "unit": "mm",
+            "reference_bases": "A|B",
+            "measurement_id": "INS-03",
+            "note": ""
+          },
+          {
+            "requirement_id": "RQ-30",
+            "part_id": "NP-01",
+            "element_id": "S01",
+            "feature_type": "Продольный уступ",
+            "locator": "По всей длине Y на верхней стороне у торца Xmax",
+            "x_mm": "98",
+            "y_mm": "",
+            "z_mm": "14",
+            "parameter": "Глубина_от_верха",
+            "nominal_or_limit": "2",
+            "lower_deviation": "-0.1",
+            "upper_deviation": "0.1",
+            "unit": "mm",
+            "reference_bases": "A|B",
+            "measurement_id": "INS-03",
+            "note": ""
+          }
+        ]
+      }
+    },
+    "questions": [],
+    "faces": [
+      {
+        "id": 17,
+        "surface": 32,
+        "type": "PLANE",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "direction": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "edges": [
+          21,
+          56,
+          84,
+          112
+        ],
+        "box": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            68.0
+          ],
+          [
+            0.0,
+            16.0
+          ]
+        ],
+        "radius": null,
+        "bounds": [
+          {
+            "outer": false,
+            "edges": [
+              21,
+              56,
+              84,
+              112
+            ]
+          }
+        ],
+        "same_sense": false,
+        "neighbors": [
+          137,
+          269,
+          694,
+          789
+        ]
+      },
+      {
+        "id": 137,
+        "surface": 44,
+        "type": "PLANE",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "edges": [
+          21,
+          141,
+          171,
+          193,
+          216,
+          244
+        ],
+        "box": [
+          [
+            0.0,
+            104.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            16.0
+          ]
+        ],
+        "radius": null,
+        "bounds": [
+          {
+            "outer": false,
+            "edges": [
+              141,
+              171,
+              21,
+              193,
+              216,
+              244
+            ]
+          }
+        ],
+        "same_sense": false,
+        "neighbors": [
+          17,
+          269,
+          789,
+          936,
+          961,
+          988
+        ]
+      },
+      {
+        "id": 269,
+        "surface": 126,
+        "type": "PLANE",
+        "location": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "edges": [
+          112,
+          193,
+          273,
+          298,
+          319,
+          354,
+          389,
+          417,
+          450,
+          476,
+          509,
+          535,
+          568,
+          594,
+          627,
+          662
+        ],
+        "box": [
+          [
+            0.0,
+            98.0
+          ],
+          [
+            0.0,
+            68.0
+          ],
+          [
+            16.0,
+            16.0
+          ]
+        ],
+        "radius": null,
+        "bounds": [
+          {
+            "outer": false,
+            "edges": [
+              273,
+              112,
+              193,
+              298
+            ]
+          },
+          {
+            "outer": false,
+            "edges": [
+              319
+            ]
+          },
+          {
+            "outer": false,
+            "edges": [
+              354
+            ]
+          },
+          {
+            "outer": false,
+            "edges": [
+              389,
+              417,
+              450,
+              476,
+              509,
+              535,
+              568,
+              594
+            ]
+          },
+          {
+            "outer": false,
+            "edges": [
+              627
+            ]
+          },
+          {
+            "outer": false,
+            "edges": [
+              662
+            ]
+          }
+        ],
+        "same_sense": true,
+        "neighbors": [
+          17,
+          137,
+          694,
+          988,
+          995,
+          1022,
+          1049,
+          1125,
+          1175,
+          1225,
+          1274,
+          1323,
+          1373,
+          1423,
+          1450,
+          1477
+        ]
+      },
+      {
+        "id": 694,
+        "surface": 100,
+        "type": "PLANE",
+        "location": [
+          0.0,
+          68.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "edges": [
+          84,
+          273,
+          698,
+          723,
+          746,
+          769
+        ],
+        "box": [
+          [
+            0.0,
+            104.0
+          ],
+          [
+            68.0,
+            68.0
+          ],
+          [
+            0.0,
+            16.0
+          ]
+        ],
+        "radius": null,
+        "bounds": [
+          {
+            "outer": false,
+            "edges": [
+              698,
+              723,
+              84,
+              273,
+              746,
+              769
+            ]
+          }
+        ],
+        "same_sense": true,
+        "neighbors": [
+          17,
+          269,
+          789,
+          936,
+          961,
+          988
+        ]
+      },
+      {
+        "id": 789,
+        "surface": 72,
+        "type": "PLANE",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "edges": [
+          56,
+          171,
+          723,
+          795,
+          819,
+          849,
+          879,
+          909
+        ],
+        "box": [
+          [
+            0.0,
+            104.0
+          ],
+          [
+            0.0,
+            68.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "radius": null,
+        "bounds": [
+          {
+            "outer": false,
+            "edges": [
+              56,
+              171,
+              795,
+              723
+            ]
+          },
+          {
+            "outer": false,
+            "edges": [
+              819
+            ]
+          },
+          {
+            "outer": false,
+            "edges": [
+              849
+            ]
+          },
+          {
+            "outer": false,
+            "edges": [
+              879
+            ]
+          },
+          {
+            "outer": false,
+            "edges": [
+              909
+            ]
+          }
+        ],
+        "same_sense": false,
+        "neighbors": [
+          17,
+          137,
+          694,
+          936,
+          995,
+          1022,
+          1450,
+          1477
+        ]
+      },
+      {
+        "id": 936,
+        "surface": 159,
+        "type": "PLANE",
+        "location": [
+          104.0,
+          0.0,
+          0.0
+        ],
+        "direction": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "edges": [
+          141,
+          698,
+          795,
+          943
+        ],
+        "box": [
+          [
+            104.0,
+            104.0
+          ],
+          [
+            0.0,
+            68.0
+          ],
+          [
+            0.0,
+            14.0
+          ]
+        ],
+        "radius": null,
+        "bounds": [
+          {
+            "outer": false,
+            "edges": [
+              141,
+              795,
+              698,
+              943
+            ]
+          }
+        ],
+        "same_sense": true,
+        "neighbors": [
+          137,
+          694,
+          789,
+          961
+        ]
+      },
+      {
+        "id": 961,
+        "surface": 258,
+        "type": "PLANE",
+        "location": [
+          98.0,
+          0.0,
+          14.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "edges": [
+          244,
+          769,
+          943,
+          966
+        ],
+        "box": [
+          [
+            98.0,
+            104.0
+          ],
+          [
+            0.0,
+            68.0
+          ],
+          [
+            14.0,
+            14.0
+          ]
+        ],
+        "radius": null,
+        "bounds": [
+          {
+            "outer": false,
+            "edges": [
+              769,
+              966,
+              244,
+              943
+            ]
+          }
+        ],
+        "same_sense": true,
+        "neighbors": [
+          137,
+          694,
+          936,
+          988
+        ]
+      },
+      {
+        "id": 988,
+        "surface": 232,
+        "type": "PLANE",
+        "location": [
+          98.0,
+          0.0,
+          14.0
+        ],
+        "direction": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "edges": [
+          216,
+          298,
+          746,
+          966
+        ],
+        "box": [
+          [
+            98.0,
+            98.0
+          ],
+          [
+            0.0,
+            68.0
+          ],
+          [
+            14.0,
+            16.0
+          ]
+        ],
+        "radius": null,
+        "bounds": [
+          {
+            "outer": false,
+            "edges": [
+              216,
+              966,
+              746,
+              298
+            ]
+          }
+        ],
+        "same_sense": true,
+        "neighbors": [
+          137,
+          269,
+          694,
+          961
+        ]
+      },
+      {
+        "id": 995,
+        "surface": 340,
+        "type": "CYLINDRICAL_SURFACE",
+        "location": [
+          16.0,
+          12.0,
+          -1.0
+        ],
+        "direction": [
+          -0.0,
+          -0.0,
+          -1.0
+        ],
+        "edges": [
+          319,
+          819,
+          1000
+        ],
+        "box": [
+          [
+            19.3,
+            19.3
+          ],
+          [
+            12.0,
+            12.0
+          ],
+          [
+            0.0,
+            16.0
+          ]
+        ],
+        "radius": 3.3,
+        "bounds": [
+          {
+            "outer": false,
+            "edges": [
+              819,
+              1000,
+              319,
+              1000
+            ]
+          }
+        ],
+        "same_sense": false,
+        "neighbors": [
+          269,
+          789
+        ]
+      },
+      {
+        "id": 1022,
+        "surface": 375,
+        "type": "CYLINDRICAL_SURFACE",
+        "location": [
+          88.0,
+          12.0,
+          -1.0
+        ],
+        "direction": [
+          -0.0,
+          -0.0,
+          -1.0
+        ],
+        "edges": [
+          354,
+          849,
+          1027
+        ],
+        "box": [
+          [
+            91.3,
+            91.3
+          ],
+          [
+            12.0,
+            12.0
+          ],
+          [
+            0.0,
+            16.0
+          ]
+        ],
+        "radius": 3.3,
+        "bounds": [
+          {
+            "outer": false,
+            "edges": [
+              849,
+              1027,
+              354,
+              1027
+            ]
+          }
+        ],
+        "same_sense": false,
+        "neighbors": [
+          269,
+          789
+        ]
+      },
+      {
+        "id": 1049,
+        "surface": 406,
+        "type": "PLANE",
+        "location": [
+          27.0,
+          28.0,
+          11.0
+        ],
+        "direction": [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        "edges": [
+          389,
+          1053,
+          1083,
+          1105
+        ],
+        "box": [
+          [
+            27.0,
+            27.0
+          ],
+          [
+            28.0,
+            42.0
+          ],
+          [
+            11.0,
+            16.0
+          ]
+        ],
+        "radius": null,
+        "bounds": [
+          {
+            "outer": false,
+            "edges": [
+              1053,
+              1083,
+              389,
+              1105
+            ]
+          }
+        ],
+        "same_sense": false,
+        "neighbors": [
+          269,
+          1125,
+          1175,
+          1504
+        ]
+      },
+      {
+        "id": 1125,
+        "surface": 438,
+        "type": "CYLINDRICAL_SURFACE",
+        "location": [
+          32.0,
+          42.0,
+          11.0
+        ],
+        "direction": [
+          -0.0,
+          -0.0,
+          -1.0
+        ],
+        "edges": [
+          417,
+          1105,
+          1129,
+          1153
+        ],
+        "box": [
+          [
+            27.0,
+            32.0
+          ],
+          [
+            42.0,
+            47.0
+          ],
+          [
+            11.0,
+            16.0
+          ]
+        ],
+        "radius": 5.0,
+        "bounds": [
+          {
+            "outer": false,
+            "edges": [
+              1129,
+              1153,
+              417,
+              1105
+            ]
+          }
+        ],
+        "same_sense": false,
+        "neighbors": [
+          269,
+          1049,
+          1225,
+          1504
+        ]
+      },
+      {
+        "id": 1175,
+        "surface": 613,
+        "type": "CYLINDRICAL_SURFACE",
+        "location": [
+          32.0,
+          28.0,
+          11.0
+        ],
+        "direction": [
+          -0.0,
+          -0.0,
+          -1.0
+        ],
+        "edges": [
+          594,
+          1083,
+          1179,
+          1205
+        ],
+        "box": [
+          [
+            27.0,
+            32.0
+          ],
+          [
+            23.0,
+            28.0
+          ],
+          [
+            11.0,
+            16.0
+          ]
+        ],
+        "radius": 5.0,
+        "bounds": [
+          {
+            "outer": false,
+            "edges": [
+              1179,
+              1083,
+              594,
+              1205
+            ]
+          }
+        ],
+        "same_sense": false,
+        "neighbors": [
+          269,
+          1049,
+          1274,
+          1504
+        ]
+      },
+      {
+        "id": 1225,
+        "surface": 465,
+        "type": "PLANE",
+        "location": [
+          32.0,
+          47.0,
+          11.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "edges": [
+          450,
+          1153,
+          1229,
+          1254
+        ],
+        "box": [
+          [
+            32.0,
+            68.0
+          ],
+          [
+            47.0,
+            47.0
+          ],
+          [
+            11.0,
+            16.0
+          ]
+        ],
+        "radius": null,
+        "bounds": [
+          {
+            "outer": false,
+            "edges": [
+              1229,
+              1153,
+              450,
+              1254
+            ]
+          }
+        ],
+        "same_sense": false,
+        "neighbors": [
+          269,
+          1125,
+          1323,
+          1504
+        ]
+      },
+      {
+        "id": 1274,
+        "surface": 583,
+        "type": "PLANE",
+        "location": [
+          32.0,
+          23.0,
+          11.0
+        ],
+        "direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "edges": [
+          568,
+          1205,
+          1278,
+          1303
+        ],
+        "box": [
+          [
+            32.0,
+            68.0
+          ],
+          [
+            23.0,
+            23.0
+          ],
+          [
+            11.0,
+            16.0
+          ]
+        ],
+        "radius": null,
+        "bounds": [
+          {
+            "outer": false,
+            "edges": [
+              1278,
+              1205,
+              568,
+              1303
+            ]
+          }
+        ],
+        "same_sense": true,
+        "neighbors": [
+          269,
+          1175,
+          1373,
+          1504
+        ]
+      },
+      {
+        "id": 1323,
+        "surface": 497,
+        "type": "CYLINDRICAL_SURFACE",
+        "location": [
+          68.0,
+          42.0,
+          11.0
+        ],
+        "direction": [
+          -0.0,
+          -0.0,
+          -1.0
+        ],
+        "edges": [
+          476,
+          1254,
+          1327,
+          1351
+        ],
+        "box": [
+          [
+            68.0,
+            73.0
+          ],
+          [
+            42.0,
+            47.0
+          ],
+          [
+            11.0,
+            16.0
+          ]
+        ],
+        "radius": 5.0,
+        "bounds": [
+          {
+            "outer": false,
+            "edges": [
+              1327,
+              1351,
+              476,
+              1254
+            ]
+          }
+        ],
+        "same_sense": false,
+        "neighbors": [
+          269,
+          1225,
+          1423,
+          1504
+        ]
+      },
+      {
+        "id": 1373,
+        "surface": 556,
+        "type": "CYLINDRICAL_SURFACE",
+        "location": [
+          68.0,
+          28.0,
+          11.0
+        ],
+        "direction": [
+          -0.0,
+          -0.0,
+          -1.0
+        ],
+        "edges": [
+          535,
+          1303,
+          1377,
+          1403
+        ],
+        "box": [
+          [
+            68.0,
+            73.0
+          ],
+          [
+            23.0,
+            28.0
+          ],
+          [
+            11.0,
+            16.0
+          ]
+        ],
+        "radius": 5.0,
+        "bounds": [
+          {
+            "outer": false,
+            "edges": [
+              1377,
+              1303,
+              535,
+              1403
+            ]
+          }
+        ],
+        "same_sense": false,
+        "neighbors": [
+          269,
+          1274,
+          1423,
+          1504
+        ]
+      },
+      {
+        "id": 1423,
+        "surface": 524,
+        "type": "PLANE",
+        "location": [
+          73.0,
+          28.0,
+          11.0
+        ],
+        "direction": [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        "edges": [
+          509,
+          1351,
+          1403,
+          1427
+        ],
+        "box": [
+          [
+            73.0,
+            73.0
+          ],
+          [
+            28.0,
+            42.0
+          ],
+          [
+            11.0,
+            16.0
+          ]
+        ],
+        "radius": null,
+        "bounds": [
+          {
+            "outer": false,
+            "edges": [
+              1427,
+              1403,
+              509,
+              1351
+            ]
+          }
+        ],
+        "same_sense": true,
+        "neighbors": [
+          269,
+          1323,
+          1373,
+          1504
+        ]
+      },
+      {
+        "id": 1450,
+        "surface": 648,
+        "type": "CYLINDRICAL_SURFACE",
+        "location": [
+          16.0,
+          56.0,
+          -1.0
+        ],
+        "direction": [
+          -0.0,
+          -0.0,
+          -1.0
+        ],
+        "edges": [
+          627,
+          879,
+          1455
+        ],
+        "box": [
+          [
+            19.3,
+            19.3
+          ],
+          [
+            56.0,
+            56.0
+          ],
+          [
+            0.0,
+            16.0
+          ]
+        ],
+        "radius": 3.3,
+        "bounds": [
+          {
+            "outer": false,
+            "edges": [
+              879,
+              1455,
+              627,
+              1455
+            ]
+          }
+        ],
+        "same_sense": false,
+        "neighbors": [
+          269,
+          789
+        ]
+      },
+      {
+        "id": 1477,
+        "surface": 683,
+        "type": "CYLINDRICAL_SURFACE",
+        "location": [
+          88.0,
+          56.0,
+          -1.0
+        ],
+        "direction": [
+          -0.0,
+          -0.0,
+          -1.0
+        ],
+        "edges": [
+          662,
+          909,
+          1482
+        ],
+        "box": [
+          [
+            93.0,
+            93.0
+          ],
+          [
+            56.0,
+            56.0
+          ],
+          [
+            0.0,
+            16.0
+          ]
+        ],
+        "radius": 5.0,
+        "bounds": [
+          {
+            "outer": false,
+            "edges": [
+              909,
+              1482,
+              662,
+              1482
+            ]
+          }
+        ],
+        "same_sense": false,
+        "neighbors": [
+          269,
+          789
+        ]
+      },
+      {
+        "id": 1504,
+        "surface": 1071,
+        "type": "PLANE",
+        "location": [
+          50.0,
+          35.0,
+          11.0
+        ],
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "edges": [
+          1053,
+          1129,
+          1179,
+          1229,
+          1278,
+          1327,
+          1377,
+          1427
+        ],
+        "box": [
+          [
+            27.0,
+            73.0
+          ],
+          [
+            23.0,
+            47.0
+          ],
+          [
+            11.0,
+            11.0
+          ]
+        ],
+        "radius": null,
+        "bounds": [
+          {
+            "outer": false,
+            "edges": [
+              1053,
+              1179,
+              1278,
+              1377,
+              1427,
+              1327,
+              1229,
+              1129
+            ]
+          }
+        ],
+        "same_sense": true,
+        "neighbors": [
+          1049,
+          1125,
+          1175,
+          1225,
+          1274,
+          1323,
+          1373,
+          1423
+        ]
+      }
+    ],
+    "source": "data/parts/NP-01/NP-01.step"
+  }
+}

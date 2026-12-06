@@ -1,0 +1,7 @@
+﻿requirement_id,part_id,element_id,feature_type,locator,x_mm,y_mm,z_mm,parameter,nominal_or_limit,lower_deviation,upper_deviation,unit,reference_bases,measurement_id,note
+RQ-01,SYN-03,E01,Габарит,Диаметр сферы по X,80,,,Габарит_X,80,-0.05,0.05,mm,,INS-03,
+RQ-02,SYN-03,E01,Габарит,Диаметр сферы по Y,,80,,Габарит_Y,80,-0.05,0.05,mm,,INS-03,
+RQ-03,SYN-03,E01,Габарит,Диаметр сферы по Z,,,80,Толщина_Z,80,-0.05,0.05,mm,,INS-03,
+RQ-04,SYN-03,SPH01,Сферическая поверхность,Полная сфера Ø80,40,40,40,Диаметр_сферы,80,-0.05,0.05,mm,,INS-03,Нет плоской базы A
+RQ-05,SYN-03,SPH01,Допуск формы,Отклонение от сферичности,40,40,40,Сферичность_макс,0.02,,,mm,,INS-03,
+RQ-06,SYN-03,SPH01,Шероховатость,Поверхность сферы,40,40,40,Ra_макс,0.8,,,um,,INS-05,

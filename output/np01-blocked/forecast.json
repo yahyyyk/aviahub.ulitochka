@@ -1,0 +1,165 @@
+{
+  "model": "Логистическая регрессия v1",
+  "moment": "2026-11-28T09:00:00+03:00",
+  "horizon_hours": 24,
+  "risks": {
+    "M01": {
+      "machine_id": "M01",
+      "risk": 0.004961559041746562,
+      "observed_at": "2026-11-28T09:00:00+03:00",
+      "age_hours": 0.0,
+      "active_failure": false,
+      "baseline": 0.15176151761517614,
+      "features": {
+        "spindle_load_pct": 52.01,
+        "spindle_temp_c": 53.03,
+        "vibration_rms_mm_s": 2.1,
+        "warning_count": 0.0,
+        "vibration_last_12h": 1.512,
+        "warnings_last_12h": 2.0,
+        "running": 1.0
+      },
+      "observation": {
+        "machine_id": "M01",
+        "timestamp": "2026-11-28T09:00:00+03:00",
+        "state": "RUN",
+        "operating_hours_h": "1681.06",
+        "spindle_load_pct": "52.01",
+        "spindle_temp_c": "53.03",
+        "vibration_rms_mm_s": "2.1",
+        "warning_count": "0",
+        "data_type": "SYNTHETIC"
+      }
+    },
+    "M02": {
+      "machine_id": "M02",
+      "risk": 0.00550731768527181,
+      "observed_at": "2026-11-28T09:00:00+03:00",
+      "age_hours": 0.0,
+      "active_failure": false,
+      "baseline": 0.15176151761517614,
+      "features": {
+        "spindle_load_pct": 56.66,
+        "spindle_temp_c": 56.16,
+        "vibration_rms_mm_s": 2.39,
+        "warning_count": 0.0,
+        "vibration_last_12h": 1.594,
+        "warnings_last_12h": 1.0,
+        "running": 1.0
+      },
+      "observation": {
+        "machine_id": "M02",
+        "timestamp": "2026-11-28T09:00:00+03:00",
+        "state": "RUN",
+        "operating_hours_h": "1864.02",
+        "spindle_load_pct": "56.66",
+        "spindle_temp_c": "56.16",
+        "vibration_rms_mm_s": "2.39",
+        "warning_count": "0",
+        "data_type": "SYNTHETIC"
+      }
+    },
+    "M03": {
+      "machine_id": "M03",
+      "risk": 0.005962809667703403,
+      "observed_at": "2026-11-28T09:00:00+03:00",
+      "age_hours": 0.0,
+      "active_failure": false,
+      "baseline": 0.15176151761517614,
+      "features": {
+        "spindle_load_pct": 60.64,
+        "spindle_temp_c": 58.67,
+        "vibration_rms_mm_s": 2.61,
+        "warning_count": 0.0,
+        "vibration_last_12h": 1.7,
+        "warnings_last_12h": 0.0,
+        "running": 1.0
+      },
+      "observation": {
+        "machine_id": "M03",
+        "timestamp": "2026-11-28T09:00:00+03:00",
+        "state": "RUN",
+        "operating_hours_h": "2049.28",
+        "spindle_load_pct": "60.64",
+        "spindle_temp_c": "58.67",
+        "vibration_rms_mm_s": "2.61",
+        "warning_count": "0",
+        "data_type": "SYNTHETIC"
+      }
+    }
+  },
+  "features": [
+    "spindle_load_pct",
+    "spindle_temp_c",
+    "vibration_rms_mm_s",
+    "warning_count",
+    "vibration_last_12h",
+    "warnings_last_12h",
+    "running"
+  ],
+  "fit": {
+    "mean": {
+      "spindle_load_pct": 33.666314363143634,
+      "spindle_temp_c": 56.93814814814815,
+      "vibration_rms_mm_s": 2.690776874435411,
+      "warning_count": 1.084914182475158,
+      "vibration_last_12h": 2.5668509485094853,
+      "warnings_last_12h": 5.055103884372177,
+      "running": 0.5998193315266486
+    },
+    "scale": {
+      "spindle_load_pct": 27.826310643223803,
+      "spindle_temp_c": 11.214479506001082,
+      "vibration_rms_mm_s": 1.9910661649604247,
+      "warning_count": 1.5147626652751294,
+      "vibration_last_12h": 1.5449972355671453,
+      "warnings_last_12h": 6.2153203104123085,
+      "running": 0.4899347926546685
+    },
+    "coefficients": {
+      "spindle_load_pct": -0.1653444423956113,
+      "spindle_temp_c": 0.4431082527358902,
+      "vibration_rms_mm_s": 0.5372088146489016,
+      "warning_count": 0.5080860083089923,
+      "vibration_last_12h": 0.928218845176279,
+      "warnings_last_12h": 0.7374223802872856,
+      "running": -0.14607681277361936
+    },
+    "intercept": -3.398805605103198,
+    "l2": 0.015
+  },
+  "notes": [
+    "A08 и A09 в кейсе синтетические.",
+    "Базовая модель всегда выдаёт 15,18%, долю положительных окон обучения (168 из 1107).",
+    "Число уникальных отказов из A09, попавших в положительные окна, — 21 в обучении и 4 в проверке. Один отказ может соответствовать нескольким соседним окнам.",
+    "Меньше Brier лучше, 0 означает точный вероятностный прогноз. ROC AUC оценивает ранжирование, выше лучше.",
+    "Накопленная наработка исключена из признаков. Скачок на стыке A08/A10_01 не используется."
+  ],
+  "validation": {
+    "boundary": "2026-11-19T00:00:00+03:00",
+    "coverage": {
+      "M01": "2026-11-28T09:00:00+03:00",
+      "M02": "2026-11-28T09:00:00+03:00",
+      "M03": "2026-11-28T09:00:00+03:00"
+    },
+    "train_start": "2026-10-01T00:00:00+03:00",
+    "train_end": "2026-11-18T00:00:00+03:00",
+    "test_start": "2026-11-19T00:00:00+03:00",
+    "test_end": "2026-11-27T09:00:00+03:00",
+    "train_count": 1107,
+    "test_count": 195,
+    "train_positive": 168,
+    "test_positive": 32,
+    "train_failure_events": 21,
+    "test_failure_events": 4,
+    "baseline_probability": 0.15176151761517614,
+    "model": {
+      "brier": 0.008670740384409115,
+      "roc_auc": 0.999808282208589
+    },
+    "baseline": {
+      "brier": 0.13732521398593184,
+      "roc_auc": 0.5
+    }
+  }
+}
