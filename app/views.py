@@ -546,7 +546,7 @@ def auxiliary(label, body):
 
 
 def result_page(result, *, online=False, packaged=False, offline_home='#content', recalculate='',
-                stress_form='', stress_simulation=None, stress_error=''):
+                stress_form='', stress_simulation=None, stress_error='', run_id=None):
     from digital_thread import render as render_thread
     from machine_decision import render as render_machine_decision
     from part_3d import render as render_3d
@@ -605,4 +605,6 @@ def result_page(result, *, online=False, packaged=False, offline_home='#content'
     content = f'''{summary}<nav class="report-sections" aria-label="Разделы отчёта">{links}</nav>{screens}'''
     home = '/' if online else offline_home
     nav = [('/#parts', 'Сохранённые детали')] if online else []
+    if online and run_id and result.get('stress_test'):
+        nav.append((f'/vibration?route={quote(run_id, safe="")}', 'Вибрации'))
     return page(f'{job["part_id"]} · Маршрут под замену', content, nav, home=home)

@@ -8,7 +8,7 @@ from struct import pack_into
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'app'))
 
-from vibration import analyze
+from vibration import analyze, analyze_windows, velocity_metrics
 from vibration_dat import CHANNEL_BLOCK, CHANNEL_BLOCK_OFFSET, CHANNEL_SECTION, DAT_SIGNATURE, DAT_TRAILER
 
 
@@ -56,3 +56,51 @@ class VibrationTest(unittest.TestCase):
             self.create_recording(path, array('d', [0.45]) * 10_000)
             result = analyze(path, path.name, {'period': '100', 'sensitivity_a': '3.9', 'high': '2000'})
             self.assertEqual(result['channels']['A']['metrics'], {'rms': 0.0, 'peak': 0.0, 'crest': None})
+
+    def test_analysis_uses_strict_threshold_and_measured_intervals(self):
+        windows = [
+            dict(start_s=.3, end_s=1.3, rms=3., peak=9., crest=3.),
+            dict(start_s=1.3, end_s=2.3, rms=2., peak=8., crest=4.),
+            dict(start_s=2.3, end_s=3.3, rms=1., peak=6., crest=6.),
+            dict(start_s=3.3, end_s=4.3, rms=0., peak=0., crest=None),
+            dict(start_s=4.3, end_s=5.3, rms=1., peak=1., crest=float('nan')),
+            dict(start_s=5.3, end_s=6.3, rms=1., peak=float('inf'), crest=5.),
+            dict(start_s=6.3, end_s=6.8, rms=2., peak=10., crest=5., partial=True),
+        ]
+        analysis = analyze_windows(windows)
+        self.assertEqual(analysis['window_count'], 7)
+        self.assertEqual(analysis['valid_velocity_count'], 6)
+        self.assertEqual(analysis['valid_crest_count'], 4)
+        self.assertEqual(analysis['above_threshold_count'], 3)
+        self.assertEqual(analysis['above_threshold_share'], .75)
+        self.assertEqual(analysis['partial_window_count'], 1)
+        self.assertAlmostEqual(analysis['coverage_s'], 5.5)
+        self.assertEqual(analysis['max_rms']['index'], 1)
+        self.assertEqual(analysis['max_peak']['index'], 7)
+        self.assertEqual(analysis['max_crest']['index'], 3)
+        self.assertEqual([window['index'] for window in analysis['above_threshold']], [2, 3, 7])
+        self.assertEqual(analysis['above_threshold_runs'], [
+            dict(start_index=2, end_index=3, start_s=1.3, end_s=3.3, window_count=2),
+            dict(start_index=7, end_index=7, start_s=6.3, end_s=6.8, window_count=1),
+        ])
+
+    def test_analysis_without_factors_leaves_the_share_undefined(self):
+        analysis = analyze_windows([dict(start_s=.3, end_s=.7, rms=0., peak=0., crest=None, partial=True)])
+        self.assertEqual(analysis['above_threshold_count'], 0)
+        self.assertIsNone(analysis['above_threshold_share'])
+        self.assertIsNone(analysis['max_crest'])
+        self.assertEqual(analysis['max_rms']['rms'], 0.)
+
+    def test_fractional_window_sizes_do_not_create_false_partial_windows(self):
+        for sample_count in (20, 22):
+            rate = sample_count / 6
+            with self.subTest(rate=rate):
+                _, windows = velocity_metrics([1.] * sample_count, rate, 1, rate, 0)
+                self.assertEqual(len(windows), 6)
+                self.assertAlmostEqual(windows[-1]['end_s'], 6.)
+                self.assertFalse(any(window['partial'] for window in windows))
+
+                _, windows = velocity_metrics([1.] * (sample_count + 1), rate, 1, rate, 0)
+                self.assertEqual(len(windows), 7)
+                self.assertAlmostEqual(windows[-1]['start_s'], 6.)
+                self.assertTrue(windows[-1]['partial'])

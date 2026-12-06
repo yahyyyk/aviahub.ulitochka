@@ -347,7 +347,7 @@ def serve(port, output, open_browser=False, *, host='127.0.0.1'):
                 if settings is not None:
                     failure = str(error)
         return views.result_page(data, online=True, recalculate=controls, stress_form=form,
-                                 stress_simulation=simulated, stress_error=failure)
+                                 stress_simulation=simulated, stress_error=failure, run_id=run_id)
 
     class RequestHandler(BaseHTTPRequestHandler):
         def redirect(self, location):
@@ -511,10 +511,13 @@ def serve(port, output, open_browser=False, *, host='127.0.0.1'):
             self.redirect(f'/result/{result.name}/report.html{anchor}')
 
         def vibration_report(self, path):
+            from vibration import CREST_ATTENTION_THRESHOLD
             from vibration_view import render
 
             if path == '/vibration':
-                self.output_data(200, render(token))
+                values = parse_qs(urlsplit(self.path).query).get('route', [])
+                route = self.vibration_route(values[0]) if len(values) == 1 else None
+                self.output_data(200, render(token, route=route))
                 return
             parts = path.split('/')
             if (len(parts) not in {3, 4} or not VALID_VIBRATION.fullmatch(parts[2])
@@ -527,7 +530,7 @@ def serve(port, output, open_browser=False, *, host='127.0.0.1'):
                 self.send_error(404)
                 return
             if len(parts) == 3:
-                self.output_data(200, render(token, result, parts[2]))
+                self.output_data(200, render(token, result, parts[2], self.vibration_route(result.get('route_id'))))
                 return
             if not any(channel['windows'] for channel in result['channels'].values()):
                 self.send_error(404)
@@ -535,16 +538,28 @@ def serve(port, output, open_browser=False, *, host='127.0.0.1'):
             buffer = StringIO()
             writer = csv.writer(buffer)
             writer.writerow(('file', 'channel', 'sample_rate_hz', 'period_source', 'sensitivity_mv_per_m_s2', 'low_hz', 'high_hz',
-                             'start_s', 'end_s', 'rms_mm_s', 'peak_mm_s', 'crest_factor', 'partial_window'))
+                             'start_s', 'end_s', 'rms_mm_s', 'peak_mm_s', 'crest_factor', 'partial_window',
+                             'crest_attention_threshold', 'crest_above_threshold'))
             filename = result['filename']
             if filename.lstrip().startswith(('=', '+', '-', '@')):
                 filename = "'" + filename
             for name, channel in result['channels'].items():
                 for row in channel['windows']:
+                    crest = row['crest']
+                    exceeds = crest > CREST_ATTENTION_THRESHOLD if crest is not None else ''
                     writer.writerow((filename, name, result['sample_rate_hz'], result['sample_period_source'],
                                      channel['sensitivity'], *result['band_hz'], row['start_s'], row['end_s'],
-                                     row['rms'], row['peak'], row['crest'], row['partial']))
+                                     row['rms'], row['peak'], crest, row['partial'], CREST_ATTENTION_THRESHOLD, exceeds))
             self.output_data(200, '\ufeff' + buffer.getvalue(), 'text/csv; charset=utf-8', download='vibration-metrics.csv')
+
+        def vibration_route(self, route):
+            if not isinstance(route, str) or not VALID_RUN.fullmatch(route):
+                return None
+            try:
+                _, data = read_baseline(route)
+            except (OSError, ValueError):
+                return None
+            return route if data.get('stress_test') else None
 
         def upload_vibration(self):
             from vibration import analyze
@@ -559,6 +574,7 @@ def serve(port, output, open_browser=False, *, host='127.0.0.1'):
                 if any(len(values) != 1 for values in fields.values()):
                     raise ValueError('Передано несколько значений одного параметра.')
                 params = {name: values[0] for name, values in fields.items()}
+                route = self.vibration_route(params.pop('route', None))
                 filename = Path(params.pop('filename', '').replace('\\', '/')).name
                 if Path(filename).suffix.lower() != '.dat' or any(ord(char) < 32 for char in filename):
                     raise ValueError('Выберите файл с расширением .dat.')
@@ -575,6 +591,8 @@ def serve(port, output, open_browser=False, *, host='127.0.0.1'):
                             stream.write(chunk)
                             remaining -= len(chunk)
                     result = analyze(recording, filename, params)
+                    if route:
+                        result['route_id'] = route
                     saved = Path(temporary) / 'result.json'
                     saved.write_text(as_json(result), encoding='utf-8')
                     saved.replace(vibration_results / f'{run_id}.json')

@@ -1,7 +1,7 @@
 """Convert calibrated DiSco recordings to vibration velocity and window statistics."""
 
 from array import array
-from math import ceil, cos, isfinite, pi, sin, sqrt
+from math import ceil, cos, fsum, isfinite, pi, sin, sqrt
 
 from vibration_dat import read_dat
 
@@ -9,6 +9,7 @@ from vibration_dat import read_dat
 # Candidates from DiSco cursor times and the original recordings' timebases.
 # For code 46 the candidate also matches the known tooth-passing frequency.
 PERIOD_CANDIDATES_US = {46: 90, 52: 30, 53: 20}
+CREST_ATTENTION_THRESHOLD = 3
 
 
 def number(raw, label, default=None):
@@ -46,8 +47,8 @@ def analyze(path, filename, params):
             raise ValueError('Запись слишком короткая для фильтра. Уточните полосу или период отсчёта.')
         edge_trim = ceil(edge_periods)
         usable = recording.sample_count - 2 * edge_trim
-        window_samples = max(1, round(min(window, usable / rate) * rate))
-        if ceil(usable / window_samples) > 10_000:
+        window_samples = max(1, min(window * rate, usable))
+        if round(10_000 * window_samples) < usable:
             raise ValueError('Увеличьте длину окна. На одну запись допускается до 10 000 окон.')
 
     channels = {}
@@ -151,17 +152,67 @@ def statistics(power, peak, count):
     return dict(rms=rms, peak=peak, crest=peak / rms if rms else None)
 
 
-def velocity_metrics(velocity, rate, window_s, length, offset):
+def velocity_metrics(velocity, rate, window_s, samples_per_window, offset):
     windows = []
     total = peak = 0.0
-    for start in range(0, len(velocity), length):
-        end = min(start + length, len(velocity))
+    start = 0
+    while start < len(velocity):
+        # Round cumulative time once per boundary so rounding cannot accumulate into a false tail window.
+        nominal_end = max(start + 1, round((len(windows) + 1) * samples_per_window))
+        end = min(nominal_end, len(velocity))
         samples = velocity[start:end]
         power = sum(value * value for value in samples)
         maximum = max(map(abs, samples))
         total += power
         peak = max(peak, maximum)
+        partial = end < nominal_end or (start == 0 and end < window_s * rate - 0.5)
         windows.append(dict(start_s=(offset + start) / rate, end_s=(offset + end) / rate,
-                            partial=(end - start < window_s * rate - 0.5),
+                            partial=partial,
                             **statistics(power, maximum, end - start)))
+        start = end
     return statistics(total, peak, len(velocity)), windows
+
+
+def finite_measurement(value):
+    return type(value) in (int, float) and isfinite(value)
+
+
+def analyze_windows(windows):
+    """Summarize measured windows, including reports saved before this analysis was added."""
+    windows = windows or []
+    measured = []
+    for index, window in enumerate(windows, start=1):
+        if not isinstance(window, dict):
+            continue
+        start, end, rms, peak = (window.get(key) for key in ('start_s', 'end_s', 'rms', 'peak'))
+        if not all(map(finite_measurement, (start, end, rms, peak))):
+            continue
+        if not 0 <= start < end or rms < 0 or peak < 0:
+            continue
+        crest = window.get('crest')
+        crest = crest if rms > 0 and finite_measurement(crest) and crest >= 0 else None
+        measured.append(dict(index=index, start_s=start, end_s=end, rms=rms, peak=peak, crest=crest,
+                             partial=window.get('partial', False)))
+
+    valid_crest = [window for window in measured if window['crest'] is not None]
+    above = [window for window in valid_crest if window['crest'] > CREST_ATTENTION_THRESHOLD]
+    runs = []
+    for window in above:
+        index, start, end = window['index'], window['start_s'], window['end_s']
+        if runs and runs[-1]['end_index'] + 1 == index and runs[-1]['end_s'] == start:
+            runs[-1].update(end_index=index, end_s=end, window_count=runs[-1]['window_count'] + 1)
+        else:
+            runs.append(dict(start_index=index, end_index=index, start_s=start, end_s=end, window_count=1))
+
+    return dict(crest_threshold=CREST_ATTENTION_THRESHOLD,
+                window_count=len(windows), valid_velocity_count=len(measured),
+                valid_crest_count=len(valid_crest), above_threshold_count=len(above),
+                above_threshold_share=len(above) / len(valid_crest) if valid_crest else None,
+                partial_window_count=sum(bool(window['partial']) for window in measured),
+                coverage_s=fsum(window['end_s'] - window['start_s'] for window in measured),
+                interval_start_s=min((window['start_s'] for window in measured), default=None),
+                interval_end_s=max((window['end_s'] for window in measured), default=None),
+                max_rms=max(measured, key=lambda window: window['rms'], default=None),
+                max_peak=max(measured, key=lambda window: window['peak'], default=None),
+                max_crest=max(valid_crest, key=lambda window: window['crest'], default=None),
+                above_threshold=above, above_threshold_runs=runs)
