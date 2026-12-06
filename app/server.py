@@ -512,6 +512,7 @@ def serve(port, output, open_browser=False, *, host='127.0.0.1'):
 
         def vibration_report(self, path):
             from vibration import CREST_ATTENTION_THRESHOLD
+            from vibration_levels import resolve_scale, rms_level
             from vibration_view import render
 
             if path == '/vibration':
@@ -529,8 +530,25 @@ def serve(port, output, open_browser=False, *, host='127.0.0.1'):
             except (OSError, ValueError):
                 self.send_error(404)
                 return
+            scale, fields, scale_error = None, {}, ''
+            try:
+                query = parse_qs(urlsplit(self.path).query, keep_blank_values=True, max_num_fields=8)
+                for key in ('scale', 'warning', 'critical', 'confirmed'):
+                    values = query.get(key, [])
+                    if len(values) > 1:
+                        raise ValueError('Передано несколько значений одного параметра зоны.')
+                    if values:
+                        fields[key] = values[0]
+                scale = resolve_scale(fields, result['band_hz'])
+            except ValueError as error:
+                scale_error = str(error)
             if len(parts) == 3:
-                self.output_data(200, render(token, result, parts[2], self.vibration_route(result.get('route_id'))))
+                report = render(token, result, parts[2], self.vibration_route(result.get('route_id')),
+                                scale=scale, scale_fields=fields, scale_error=scale_error)
+                self.output_data(200, report)
+                return
+            if scale_error:
+                self.send_error(400)
                 return
             if not any(channel['windows'] for channel in result['channels'].values()):
                 self.send_error(404)
@@ -539,17 +557,21 @@ def serve(port, output, open_browser=False, *, host='127.0.0.1'):
             writer = csv.writer(buffer)
             writer.writerow(('file', 'channel', 'sample_rate_hz', 'period_source', 'sensitivity_mv_per_m_s2', 'low_hz', 'high_hz',
                              'start_s', 'end_s', 'rms_mm_s', 'peak_mm_s', 'crest_factor', 'partial_window',
-                             'crest_attention_threshold', 'crest_above_threshold'))
+                             'crest_attention_threshold', 'crest_above_threshold',
+                             'rms_zone', 'rms_warning_mm_s', 'rms_critical_mm_s', 'rms_profile'))
             filename = result['filename']
             if filename.lstrip().startswith(('=', '+', '-', '@')):
                 filename = "'" + filename
+            configured = scale or {}
+            limits = tuple(configured.get(key) for key in ('warning', 'critical', 'profile'))
             for name, channel in result['channels'].items():
                 for row in channel['windows']:
                     crest = row['crest']
                     exceeds = crest > CREST_ATTENTION_THRESHOLD if crest is not None else ''
                     writer.writerow((filename, name, result['sample_rate_hz'], result['sample_period_source'],
                                      channel['sensitivity'], *result['band_hz'], row['start_s'], row['end_s'],
-                                     row['rms'], row['peak'], crest, row['partial'], CREST_ATTENTION_THRESHOLD, exceeds))
+                                     row['rms'], row['peak'], crest, row['partial'], CREST_ATTENTION_THRESHOLD, exceeds,
+                                     rms_level(row['rms'], scale), *limits))
             self.output_data(200, '\ufeff' + buffer.getvalue(), 'text/csv; charset=utf-8', download='vibration-metrics.csv')
 
         def vibration_route(self, route):

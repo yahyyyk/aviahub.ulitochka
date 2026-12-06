@@ -87,7 +87,8 @@
     const canvas = figure.querySelector('canvas');
     const payload = figure.querySelector('script[type="application/json"]');
     if (!canvas || !payload) continue;
-    const {series, rate, xLimits, windows, threshold, bands = [], unit = '', envelope = false} = JSON.parse(payload.textContent);
+    const {series, rate, xLimits, windows, threshold, bands = [], unit = '', envelope = false, zones = []} = JSON.parse(payload.textContent);
+    const zoneByKey = new Map(zones.map(zone => [zone.key, zone]));
     const first = series.find(line => line.points.length)?.points;
     if (!first) continue;
     const background = document.createElement('canvas');
@@ -112,6 +113,8 @@
     }
     if (!Number.isFinite(yMin)) yMin = 0;
     if (!Number.isFinite(yMax)) yMax = yMin + 1;
+    const zoneTicks = zones.slice(1).filter(({min}) => min <= yMax * 4);
+    if (zoneTicks.length) yMax = Math.max(yMax, zoneTicks.at(-1).min);
     const padding = (yMax - yMin) * .07 || Math.abs(yMin) * .07 || .01;
     if (!windows) yMin -= padding;
     yMax += padding;
@@ -141,14 +144,16 @@
       screen.lineTo(x, bottom);
       screen.stroke();
       const metrics = series.map(({label, color}, i) => {
-        const y = pointsBySeries[i].get(index)?.[1];
+        const point = pointsBySeries[i].get(index);
+        const y = point?.[1];
         if (!Number.isFinite(y)) return `${label} —`;
-        screen.strokeStyle = hasThreshold && y > threshold ? danger : color;
+        const zone = zoneByKey.get(point[4]);
+        screen.strokeStyle = hasThreshold && y > threshold ? danger : zone?.color || color;
         screen.lineWidth = 2;
         screen.beginPath();
         screen.arc(x, yAt(y), 5, 0, Math.PI * 2);
         screen.stroke();
-        return `${label} ${value.format(y)}${unit ? ` ${unit}` : ''}`;
+        return `${label} ${value.format(y)}${unit ? ` ${unit}` : ''}${zone ? ` (${zone.label})` : ''}`;
       });
       if (output) output.value = [`Окно ${time.format(index)}`, `${time.format(positions.get(index))} с`, ...metrics].join(' · ');
     }
@@ -165,13 +170,21 @@
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       ctx.font = `12px ${css('--sans', 'system-ui')}`;
       const ticks = gridTicks(yMin, yMax);
-      const left = Math.min(width * .32, Math.max(34, ...ticks.map(y => ctx.measureText(tick.format(y)).width + 11)));
+      const labels = ticks.concat(zoneTicks.map(zone => zone.min));
+      const left = Math.min(width * .32, Math.max(34, ...labels.map(y => ctx.measureText(tick.format(y)).width + 11)));
       const right = width - 10, top = 13, bottom = height - 27;
       const yAt = y => bottom - (y - yMin) / (yMax - yMin) * (bottom - top);
       const xAt = x => left + (x - xMin) / xSpan * (right - left);
       const danger = css('--vib-danger', '#982f28');
       frame = {left, right, top, bottom, xAt, yAt, ratio, danger, indicator: css('--sea', '#175a47')};
 
+      for (const zone of zones) {
+        const lower = Math.max(yMin, zone.min);
+        const upper = Math.min(yMax, zone.max ?? yMax);
+        if (upper <= lower) continue;
+        ctx.fillStyle = zone.fill;
+        ctx.fillRect(left, yAt(upper), right - left, yAt(lower) - yAt(upper));
+      }
       if (hasThreshold) {
         ctx.fillStyle = css('--red-bg', '#fae9e5');
         ctx.globalAlpha = .6;
@@ -191,11 +204,22 @@
       ctx.textBaseline = 'middle';
       ctx.strokeStyle = css('--line', '#d8e3db');
       ctx.fillStyle = css('--muted', '#4a6056');
+      const separateLabels = zoneTicks.filter((zone, index) =>
+        index === 0 || Math.abs(yAt(zone.min) - yAt(zoneTicks[index - 1].min)) >= 11);
       for (const y of ticks) {
         if (hasThreshold && Math.abs(yAt(y) - yAt(threshold)) < 11) continue;
+        if (separateLabels.some(zone => Math.abs(yAt(y) - yAt(zone.min)) < 11)) continue;
         gridLine(yAt(y));
         ctx.fillText(tick.format(y), left - 6, yAt(y), left - 8);
       }
+      ctx.setLineDash([4, 4]);
+      for (const zone of zoneTicks) {
+        ctx.fillStyle = ctx.strokeStyle = zone.color;
+        gridLine(yAt(zone.min));
+        if (separateLabels.includes(zone)) ctx.fillText(tick.format(zone.min), left - 6, yAt(zone.min), left - 8);
+      }
+      ctx.setLineDash([]);
+      ctx.fillStyle = css('--muted', '#4a6056');
       const divisions = xMin === xMax ? 0 : width < 400 ? 2 : 4;
       ctx.textBaseline = 'top';
       for (let i = 0; i <= divisions; i++) {
@@ -240,11 +264,12 @@
           open = true;
         }
         ctx.stroke();
-        points.forEach(([x, y, partial], i) => {
+        points.forEach(([x, y, partial, , zoneKey], i) => {
           if (!Number.isFinite(y)) return;
+          const zone = zoneByKey.get(zoneKey);
           const exceeds = hasThreshold && y > threshold;
           const isolated = !Number.isFinite(points[i - 1]?.[1]) && !Number.isFinite(points[i + 1]?.[1]);
-          if (!exceeds && !partial && !isolated && (!windows || points.length * 5 > right - left)) return;
+          if (!zone && !exceeds && !partial && !isolated && (!windows || points.length * 5 > right - left)) return;
           const px = xAt(x), py = yAt(y);
           ctx.beginPath();
           if (exceeds) {
@@ -253,11 +278,14 @@
             ctx.lineTo(px - 4.5, py + 3.5);
             ctx.closePath();
           } else {
-            ctx.arc(px, py, partial ? 3.5 : 2.4, 0, 2 * Math.PI);
+            ctx.arc(px, py, zone ? 4 : partial ? 3.5 : 2.4, 0, 2 * Math.PI);
           }
-          ctx.fillStyle = exceeds ? danger : partial ? markerBackground : color;
+          ctx.fillStyle = exceeds ? danger : zone?.color || (partial ? markerBackground : color);
           ctx.fill();
-          if (partial && !exceeds) ctx.stroke();
+          if (partial && !exceeds) {
+            ctx.strokeStyle = zone ? markerBackground : color;
+            ctx.stroke();
+          }
         });
       }
       show(state?.active);

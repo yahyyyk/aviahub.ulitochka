@@ -10,6 +10,31 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'app'))
 
 from vibration import analyze, analyze_windows, velocity_metrics
 from vibration_dat import CHANNEL_BLOCK, CHANNEL_BLOCK_OFFSET, CHANNEL_SECTION, DAT_SIGNATURE, DAT_TRAILER
+from vibration_levels import resolve_scale, rms_level, scale_query
+
+
+class VibrationLevelsTest(unittest.TestCase):
+    def test_exact_zone_boundaries(self):
+        scale = resolve_scale({'scale': 'custom', 'warning': '1,4', 'critical': '2.8'}, [10, 2000])
+        for reading, level in ((0, 'normal'), (1.39, 'normal'), (1.4, 'elevated'),
+                               (2.79, 'elevated'), (2.8, 'critical'), (3, 'critical')):
+            with self.subTest(reading=reading):
+                self.assertEqual(rms_level(reading, scale), level)
+        self.assertIsNone(rms_level(float('nan'), scale))
+        self.assertIsNone(rms_level(0, None))
+        self.assertEqual(scale_query(scale), '?scale=custom&warning=1.4&critical=2.8')
+
+    def test_reference_scale_requires_compatible_band_and_confirmation(self):
+        fields = {'scale': 'spindle-low', 'confirmed': '1'}
+        scale = resolve_scale(fields, [10, 5000])
+        self.assertEqual((scale['warning'], scale['critical']), (1.1, 1.8))
+        self.assertEqual(scale_query(scale), '?scale=spindle-low&confirmed=1')
+        with self.assertRaisesRegex(ValueError, 'Подтвердите'):
+            resolve_scale({'scale': 'spindle-high'}, [10, 5000])
+        with self.assertRaisesRegex(ValueError, '10–5000'):
+            resolve_scale(fields, [10, 1000])
+        with self.assertRaises(ValueError):
+            resolve_scale({'scale': 'custom', 'warning': '2', 'critical': '1'}, [10, 5000])
 
 
 class VibrationTest(unittest.TestCase):

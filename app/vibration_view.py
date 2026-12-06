@@ -1,14 +1,28 @@
 """Render the local DiSco DAT upload and vibration analysis results."""
 
 import json
+from collections import Counter
 from pathlib import Path
 from urllib.parse import quote
 
 from vibration import CREST_ATTENTION_THRESHOLD, analyze_windows
+from vibration_levels import LEVEL_LABELS, rms_level, scale_query
 from views import button, e, file_field, page, table
 
 
 CHARTS = Path(__file__).with_name('vibration_charts.js').read_text(encoding='utf-8')
+
+GOST_URL = 'https://protect.gost.ru/gost/details/198d8ee4-868e-4473-b891-125e0537b73f'
+SCALE_LABELS = {
+    'spindle-low': 'ГОСТ · встроенный шпиндель до 5 кВт включительно',
+    'spindle-high': 'ГОСТ · встроенный шпиндель свыше 5 кВт',
+    'custom': 'Пороги вручную',
+}
+ZONE_STYLE = {
+    'normal': ('#19734e', '#e5f3ea'),
+    'elevated': ('#815800', '#fff1cd'),
+    'critical': ('#a43232', '#fae9e5'),
+}
 
 STYLE = '''<style>
 .vib-page { margin-top: 0; --vib-danger: #982f28; }
@@ -61,6 +75,22 @@ STYLE = '''<style>
 .vib-findings ul li::marker { color: var(--vib-danger); }
 .vib-method { border-top: 1px solid var(--line); padding-top: 12px; }
 .vib-method p + p { margin-top: 7px; }
+.vib-scale { display: grid; gap: 10px; }
+.vib-scale form { display: grid; gap: 12px; margin-top: 12px; }
+.vib-scale form .button { justify-self: start; }
+.vib-scale .vib-fields { max-width: 470px; }
+.vib-zone-info { display: flex; flex-wrap: wrap; gap: 5px 16px; padding: 0; margin: 0; list-style: none; }
+.vib-zone-info li, .vib-zone { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 3px 6px; font-size: 13px; }
+.vib-zone::before { content: ''; display: inline-block; flex: 0 0 7px; height: 7px; align-self: center; border-radius: 50%; background: var(--vib-level-ink); }
+.vib-zone-info .vib-zone { font-weight: 650; color: var(--vib-level-ink); }
+:is([data-rms-zone=normal], td:has([data-rms-zone=normal])) { --vib-level-ink: #19734e; --vib-level-bg: #e5f3ea; }
+:is([data-rms-zone=elevated], td:has([data-rms-zone=elevated])) { --vib-level-ink: #815800; --vib-level-bg: #fff1cd; }
+:is([data-rms-zone=critical], td:has([data-rms-zone=critical])) { --vib-level-ink: #a43232; --vib-level-bg: #fae9e5; }
+.vib-window-table td:has([data-rms-zone]), .vib-summary div[data-rms-zone] { background: var(--vib-level-bg); }
+.vib-window-table [data-rms-zone], .vib-summary div[data-rms-zone] .vib-number { color: var(--vib-level-ink); }
+.vib-scale-error { color: var(--vib-danger); }
+.vib-scale form label:has(input[type=checkbox]) { display: flex; align-items: start; gap: 8px; }
+.vib-scale form input[type=checkbox] { margin-top: 5px; }
 @media (max-width: 720px) { .vib-context, .vib-charts { grid-template-columns: minmax(0, 1fr); } .vib-context .actions { justify-self: start; } }
 @media (max-width: 520px) { .vib-input-grid { grid-template-columns: minmax(0, 1fr); } .vib-plot { padding: 10px; } }
 </style>'''
@@ -68,6 +98,17 @@ STYLE = '''<style>
 
 SCRIPT = '''<script>
 (() => {
+  const scaleForm = document.querySelector('[data-scale-form]');
+  if (scaleForm) {
+    const select = scaleForm.elements.namedItem('scale');
+    function showOptions() {
+      scaleForm.querySelector('[data-custom-scale]').hidden = select.value !== 'custom';
+      scaleForm.querySelector('[data-gost-scale]').hidden = !select.value.startsWith('spindle-');
+    }
+    select.addEventListener('change', showOptions);
+    window.addEventListener('pageshow', showOptions);
+    showOptions();
+  }
   const form = document.getElementById('vib-upload');
   const submit = form.querySelector('[type=submit]');
   const feedback = form.querySelector('[data-vib-feedback]');
@@ -161,9 +202,9 @@ def upload(token, result, route):
 
 
 def plot(title, accessible_label, series, *, unit, x_limits, rate=None, windows=False, threshold=None,
-         bands=(), envelope=False):
+         bands=(), envelope=False, zones=()):
     payload = json.dumps(dict(series=series, rate=rate, xLimits=x_limits, windows=windows,
-                              threshold=threshold, bands=bands, unit=unit, envelope=envelope),
+                              threshold=threshold, bands=bands, unit=unit, envelope=envelope, zones=zones),
                          separators=(',', ':'), allow_nan=False).replace('<', '\\u003c')
     items = ''.join(f'<li style="--series-color:{e(line["color"])}">{e(line["label"])}</li>' for line in series)
     if threshold is not None:
@@ -195,17 +236,29 @@ def preview(name, points, sample_rate, sample_count):
                 unit='В', rate=sample_rate, x_limits=[0, sample_count - 1], envelope=True)
 
 
-def window_charts(name, rows, analysis):
+def levels(scale):
+    if not scale:
+        return []
+    limits = (0, scale['warning'], scale['critical'], None)
+    return [dict(key=key, label=LEVEL_LABELS[key], min=lower, max=upper, color=color, fill=fill)
+            for (key, (color, fill)), lower, upper in zip(ZONE_STYLE.items(), limits, limits[1:])]
+
+
+def window_charts(name, rows, analysis, scale):
     limits = [analysis['interval_start_s'], analysis['interval_end_s']]
 
     def line(key, label, color):
-        return dict(label=label, color=color,
-                    points=[[(row['start_s'] + row['end_s']) / 2, row[key], row['partial'], index]
-                            for index, row in enumerate(rows, start=1)])
+        points = []
+        for index, row in enumerate(rows, start=1):
+            point = [(row['start_s'] + row['end_s']) / 2, row[key], row['partial'], index]
+            if key == 'rms' and scale:
+                point.append(rms_level(row['rms'], scale))
+            points.append(point)
+        return dict(label=label, color=color, points=points)
 
     velocity = plot('Виброскорость по окнам, мм/с', f'СКЗ и пик виброскорости, канал {name}',
                     [line('rms', 'СКЗ', '#167361'), line('peak', 'Пик', '#376baa')],
-                    unit='мм/с', x_limits=limits, windows=True)
+                    unit='мм/с', x_limits=limits, windows=True, zones=levels(scale))
     crest = plot('Пик-фактор по окнам', f'Пик-фактор по окнам, канал {name}',
                  [line('crest', 'Пик-фактор', '#75549e')], unit='', x_limits=limits, windows=True,
                  threshold=analysis['crest_threshold'], bands=analysis['above_threshold_runs'])
@@ -220,7 +273,7 @@ def interval(window):
     return f'{number(rounded_start)}–{number(rounded_end)} с'
 
 
-def window_table(rows, analysis):
+def window_table(rows, analysis, scale):
     headers = ('Окно', 'Начало, с', 'Конец, с', 'СКЗ, мм/с', 'Пик, мм/с', 'Пик-фактор', 'Тип окна')
     marked = {window['index'] for window in analysis['above_threshold']}
     values = []
@@ -229,29 +282,37 @@ def window_table(rows, analysis):
         crest = e(number(row['crest']))
         if index in marked:
             crest = f'<strong class="vib-cell-above">{crest} <span class="vib-over">выше {analysis["crest_threshold"]}</span></strong>'
-        values.append([choice, *(e(number(row[key])) for key in ('start_s', 'end_s', 'rms', 'peak')),
+        rms = e(number(row['rms']))
+        zone = rms_level(row['rms'], scale)
+        if zone:
+            rms = f'<span class="vib-zone" data-rms-zone="{zone}"><b>{rms}</b> {LEVEL_LABELS[zone]}</span>'
+        values.append([choice, e(number(row['start_s'])), e(number(row['end_s'])), rms, e(number(row['peak'])),
                        crest, 'Неполное' if row['partial'] else 'Полное'])
     return f'<details><summary>Таблица по окнам ({e(number(len(rows)))})</summary>{table(headers, values, "vib-window-table")}</details>'
 
 
-def highlight(label, value, detail, *, alert=False):
-    style = ' class="vib-figures-alert"' if alert else ''
+def highlight(label, value, detail, *, alert=False, zone=None):
+    if zone:
+        style = f' data-rms-zone="{zone}"'
+    else:
+        style = ' class="vib-figures-alert"' if alert else ''
     return f'<div{style}><dt>{e(label)}</dt><dd class="vib-number">{e(value)}</dd><dd class="vib-range">{e(detail)}</dd></div>'
 
 
-def maximum(analysis, label, window_key, value_key, unit=''):
+def maximum(analysis, label, window_key, value_key, unit='', scale=None):
     window = analysis[window_key]
     if window is None:
         return highlight(label, '—', 'Нет значения')
     value = f'{number(window[value_key], 5)}{unit}'
-    detail = interval(window)
+    zone = rms_level(window['rms'], scale) if value_key == 'rms' else None
+    detail = ' · '.join(filter(None, (LEVEL_LABELS.get(zone), interval(window))))
     if window['partial']:
         detail += ' · неполное окно'
     return highlight(label, value, detail,
-                     alert=value_key == 'crest' and window['crest'] > analysis['crest_threshold'])
+                     alert=value_key == 'crest' and window['crest'] > analysis['crest_threshold'], zone=zone)
 
 
-def findings(analysis):
+def findings(analysis, scale):
     threshold = analysis['crest_threshold']
     count = analysis['above_threshold_count']
     valid = analysis['valid_crest_count']
@@ -262,7 +323,7 @@ def findings(analysis):
     metrics = [
         marked,
         maximum(analysis, 'Наибольший пик-фактор', 'max_crest', 'crest'),
-        maximum(analysis, 'Наибольшее СКЗ', 'max_rms', 'rms', ' мм/с'),
+        maximum(analysis, 'Наибольшее СКЗ', 'max_rms', 'rms', ' мм/с', scale),
         maximum(analysis, 'Наибольший пик', 'max_peak', 'peak', ' мм/с'),
     ]
     runs = analysis['above_threshold_runs']
@@ -278,7 +339,7 @@ def findings(analysis):
     return f'<dl class="vib-summary">{"".join(metrics)}</dl>', interpretation
 
 
-def channel_panel(name, channel, sample_rate, sample_count):
+def channel_panel(name, channel, sample_rate, sample_count, scale):
     voltage = channel['voltage']
     raw_values = figures([('СКЗ напряжения', f'{number(voltage["rms"], 5)} В'),
                           ('Пик напряжения', f'{number(voltage["peak"], 5)} В')])
@@ -288,12 +349,12 @@ def channel_panel(name, channel, sample_rate, sample_count):
     extra = ''
     if metrics is not None and rows:
         analysis = analyze_windows(rows)
-        summary, interpretation = findings(analysis)
-        chart = window_charts(name, rows, analysis)
-        window_details = window_table(rows, analysis)
+        summary, interpretation = findings(analysis, scale)
+        chart = window_charts(name, rows, analysis, scale)
+        window_details = window_table(rows, analysis, scale)
         whole = (f'За весь участок ({number(analysis["coverage_s"])} с): СКЗ {number(metrics["rms"], 5)} мм/с, '
                  f'пик-фактор {number(metrics["crest"], 5)}. Чувствительность {number(channel["sensitivity"])} мВ/(м/с²).')
-        extra = (f'{summary}{chart}{interpretation}<p class="fine">{e(whole)}</p>{window_details}')
+        extra = (f'{summary}{chart}{zone_summary(rows, scale)}{interpretation}<p class="fine">{e(whole)}</p>{window_details}')
         raw = f'<details><summary>Исходное напряжение</summary><div class="vib-pane">{raw_values}{wave}</div></details>'
     else:
         raw = raw_values + wave
@@ -319,7 +380,51 @@ def calibration_status(result):
 <p>{e(text + " и ".join(items) + "." + estimate)} <a href="#vib-input">Указать параметры</a></p></div>'''
 
 
-def result_panel(result, result_id, route):
+def zone_summary(rows, scale):
+    if not scale:
+        return ''
+    counts = Counter(rms_level(row['rms'], scale) for row in rows)
+    items = ''.join(f'<li><span class="vib-zone" data-rms-zone="{key}">{label}</span> {counts[key]}</li>'
+                    for key, label in LEVEL_LABELS.items())
+    return f'<ul class="vib-zone-info" aria-label="Количество окон по зонам СКЗ">{items}</ul>'
+
+
+def scale_panel(scale, fields, error):
+    fields = fields or {}
+    active_profile = fields.get('scale', '')
+    options = ['<option value="">Без оценки по зонам</option>']
+    for key, name in SCALE_LABELS.items():
+        selected = ' selected' if key == active_profile else ''
+        options.append(f'<option value="{key}"{selected}>{e(name)}</option>')
+    checked = ' checked' if fields.get('confirmed') == '1' else ''
+    opened = ' open' if error else ''
+    status = f'<p class="fine vib-scale-error" role="alert">{e(error)}</p>' if error else ''
+    if scale:
+        warning, critical = (number(scale[key]) for key in ('warning', 'critical'))
+        ranges = (f'меньше {warning}', f'от {warning}, меньше {critical}', f'от {critical}')
+        legend = ''.join(f'<li><span class="vib-zone" data-rms-zone="{key}">{label}</span> {bounds} мм/с</li>'
+                         for (key, label), bounds in zip(LEVEL_LABELS.items(), ranges))
+        applied = f'<ul class="vib-zone-info" aria-label="Границы зон СКЗ">{legend}</ul>'
+    else:
+        applied = '<p class="fine">Выберите ориентиры для встроенного шпинделя или введите пределы станка.</p>'
+    title = f'Зоны СКЗ · {SCALE_LABELS[scale["profile"]]}' if scale else 'Задать зоны СКЗ'
+    return f'''<div class="vib-method vib-scale">{applied}
+<details{opened}><summary>{e(title)}</summary>
+<form method="get" data-scale-form>
+<label class="vib-field">Пороги виброскорости<select name="scale">{"".join(options)}</select></label>
+<div data-custom-scale class="vib-fields">
+<label class="vib-field">Повышенная, от, мм/с<input type="number" name="warning" min="0" step="any" value="{e(fields.get('warning', ''))}"></label>
+<label class="vib-field">Критическая, от, мм/с<input type="number" name="critical" min="0" step="any" value="{e(fields.get('critical', ''))}"></label>
+</div>
+<div data-gost-scale>
+<label><input type="checkbox" name="confirmed" value="1"{checked}> <span>Запись снята на корпусе встроенного шпинделя с подшипниками качения. Шпиндель работает на установившемся холостом ходу при 600–30 000 об/мин.</span></label>
+<p class="fine">Ориентиры из таблицы 3 <a href="{GOST_URL}">ГОСТ Р 72040.1-2025</a>. Для сравнения используется полоса 10–5000 Гц.</p></div>
+{status}<button class="button" type="submit">Применить зоны</button>
+</form>
+</details></div>'''
+
+
+def result_panel(result, result_id, route, scale, scale_fields, scale_error):
     sample_rate = result['sample_rate_hz']
     low, high = map(number, result['band_hz'])
     period = result['sample_period_us']
@@ -338,9 +443,11 @@ def result_panel(result, result_id, route):
         settings = f'<p class="fine">{e(method)}</p>'
     else:
         settings = ''
-    download = button(f'/vibration/{quote(str(result_id), safe="")}/metrics.csv', 'Скачать CSV') if has_metrics and result_id else ''
+    csv_url = f'/vibration/{quote(str(result_id), safe="")}/metrics.csv{scale_query(scale)}'
+    download = button(csv_url, 'Скачать CSV') if has_metrics and result_id else ''
     action = f'<div class="actions">{download}</div>' if download else ''
-    panels = ''.join(channel_panel(name, channel, sample_rate, result['sample_count']) for name, channel in channels.items())
+    panels = ''.join(channel_panel(name, channel, sample_rate, result['sample_count'], scale) for name, channel in channels.items())
+    zones = scale_panel(scale, scale_fields, scale_error) if has_metrics else ''
     details = f'''<details class="vib-method"><summary>Как читать результат</summary>
 <p>СКЗ показывает уровень виброскорости за окно. Пик — максимальное значение по модулю. Пик-фактор — пик, делённый на СКЗ.</p>
 <p>Порог {CREST_ATTENTION_THRESHOLD} отмечает окна для просмотра. Для оценки состояния оборудования нужны режим работы, место установки датчика и критерии для этого станка.</p></details>''' if has_metrics else ''
@@ -348,11 +455,11 @@ def result_panel(result, result_id, route):
 <span class="fine">Стресс-тест покажет замену станка и изменения по операциям.</span></div>''' if route else ''
     return f'''<section class="panel vib-pane" id="vib-result" aria-labelledby="vib-result-title">
 <div class="vib-context"><div><h1 id="vib-result-title">Анализ вибраций</h1><p class="vib-filename muted">{e(result['filename'])}</p></div>{action}</div>
-{figures(items)}{settings}{calibration_status(result)}{details}{route_link}</section>{panels}'''
+{figures(items)}{settings}{calibration_status(result)}{zones}{details}{route_link}</section>{panels}'''
 
 
-def render(token, result=None, result_id=None, route=None):
-    report = result_panel(result, result_id, route) if result is not None else ''
+def render(token, result=None, result_id=None, route=None, *, scale=None, scale_fields=None, scale_error=''):
+    report = result_panel(result, result_id, route, scale, scale_fields, scale_error) if result is not None else ''
     content = f'{STYLE}<div class="stack vib-page">{report}{upload(token, result, route)}</div>{SCRIPT}<script>{CHARTS}</script>'
     nav = [('/', 'Маршруты')]
     if result is not None:
