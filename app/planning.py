@@ -4,9 +4,12 @@ from decimal import Decimal, DecimalException
 from math import hypot
 import re
 
-from blind_operations import validate_cutter, validate_setup
+from blind_operations import machine_capabilities, validate_cutter, validate_setup
+from forecast import OBSERVATION_FRESHNESS_HOURS
 
 HIGH = 0.5
+MILLING_OPERATIONS = {'OP10', 'OP20', 'OP25', 'OP30', 'OP70'}
+STOPPED_STATES = {'FAILURE', 'OTHER_STOP', 'PLANNED_MAINT'}
 UNCONFIRMED_BLIND_HOLES = 'blind-holes'
 SETUPS = {
     'OP10': 'Установ 1: подкладки FX01, вывести A. Установ 2: опереться на обработанную A и вывести противоположную плоскость.',
@@ -117,8 +120,12 @@ def validate_machine(machine, operation, job, elements, expected_size, availabil
     size = expected_size if code == 'OP80' else job['stock_mm']
     if any(v > float(machine[f'capacity_{axis}_mm']) for v, axis in zip(size, 'xyz')):
         return 'габарит превышает рабочую зону A05_01'
-    if code in {'OP30', 'OP70'} and 'интерполяция под нагрузкой недоступны' in machine['constraints']:
-        return 'нужна рабочая круговая интерполяция XY'
+    if code in MILLING_OPERATIONS:
+        capabilities = machine_capabilities(machine)
+        if code in {'OP30', 'OP70'} and 'xy_interpolation' not in capabilities:
+            return 'нужна рабочая круговая интерполяция XY, не подтверждённая в A05_01'
+        if 'milling' not in capabilities:
+            return 'требуется подтверждённая возможность фрезерования в A05_01'
     if any(job['stock_mm'][i] < expected_size[i] for i in range(3)):
         return 'заготовка A03 меньше готовой детали STEP'
     if any(abs(a - b) > .001 for a, b in zip(expected_size, job['finished_mm'])):
@@ -359,11 +366,13 @@ def analyze(job, geometry, forecast, catalogs, availability, norms):
             failure = validate_machine(machine, op, job, features, geometry['dimensions_mm'], override)
             observed = forecast['risks'].get(ident)
             if not failure and observed:
-                current_state = observed['observation']['state']
                 if observed['active_failure']:
                     failure = 'A09: отказ активен в момент прогноза'
-                elif observed['age_hours'] == 0 and current_state in {'FAILURE', 'OTHER_STOP', 'PLANNED_MAINT'}:
-                    failure = f'A08/A10_01: в момент прогноза зафиксировано {current_state}'
+                else:
+                    state = (observed.get('observation') or {}).get('state')
+                    age = observed.get('age_hours')
+                    if age is not None and 0 <= age <= OBSERVATION_FRESHNESS_HOURS and state in STOPPED_STATES:
+                        failure = f'A08/A10_01: свежее показание оборудования со статусом {state}'
             if failure:
                 rejected[ident] = failure
                 continue

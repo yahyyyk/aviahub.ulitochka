@@ -7,6 +7,7 @@ from datetime import datetime, timedelta
 from statistics import mean, pstdev
 
 HORIZON = timedelta(hours=24)
+OBSERVATION_FRESHNESS_HOURS = 3
 BOUNDARY = datetime.fromisoformat('2026-11-19T00:00:00+03:00')
 FEATURES = ('spindle_load_pct', 'spindle_temp_c', 'vibration_rms_mm_s', 'warning_count',
             'vibration_last_12h', 'warnings_last_12h', 'running')
@@ -145,7 +146,7 @@ def analyze(history_path, events_path, moment, later_path=None):
         stamp, values, source = list(observations(combined))[-1]
         active = any(a <= moment and (b is None or moment < b) for a, b, _ in failures[machine])
         age = (moment - stamp).total_seconds() / 3600
-        estimate = None if active or age > 3 else predict(values)
+        estimate = None if active or age > OBSERVATION_FRESHNESS_HOURS else predict(values)
         risk[machine] = {'machine_id': machine, 'risk': estimate, 'observed_at': stamp.isoformat(),
                          'age_hours': age, 'active_failure': active, 'baseline': base,
                          'features': dict(zip(FEATURES, values)), 'observation': source}

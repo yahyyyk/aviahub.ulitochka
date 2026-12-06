@@ -14,10 +14,21 @@ TABLE_KEYS = {
     'operations': 'operation_id', 'transitions': 'transition_id',
     'resources': 'resource_id', 'modes': 'cutting_resource_id',
 }
+LEGACY_MACHINE_CAPABILITIES = {
+    ('УЦ-CNC-F', 'Фрезерный обрабатывающий центр, 3 оси'): frozenset({'milling', 'xy_interpolation', '3axis'}),
+}
 
 
 def _links(value):
     return [item for item in value.split('|') if item]
+
+
+def machine_capabilities(machine):
+    """Use explicit A05_01 flags or a typed profile of the distributed catalog."""
+    if 'capabilities' in machine:
+        return frozenset(item.strip() for item in _links(machine['capabilities']))
+    identity = machine.get('cnc_type'), machine.get('equipment_type')
+    return LEGACY_MACHINE_CAPABILITIES.get(identity, frozenset())
 
 
 def training_catalogs(base, path):
@@ -126,8 +137,7 @@ def validate_setup(machine, setup, hole, stock_mm):
         return f'Угол {angle:.2f}° выходит за пределы установа {low:g}–{high:g}°'
     if sum(value * component for value, component in zip(hole['entry_normal'], axis)) > -1 + EPS:
         return 'Учебный установ рассчитан на вход инструмента по нормали к поверхности'
-    if ('фрезер' not in machine['equipment_type'].casefold()
-            or 'интерполяция под нагрузкой недоступны' in machine['constraints']):
+    if not {'milling', 'xy_interpolation'} <= machine_capabilities(machine):
         return 'Нужна рабочая круговая интерполяция XY'
     fixed = setup['fixed_axis']
     transverse = [float(index == fixed) for index in range(3)]

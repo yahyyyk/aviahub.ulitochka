@@ -10,10 +10,24 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'app'))
 
 from vibration import analyze, analyze_windows, velocity_metrics
 from vibration_dat import CHANNEL_BLOCK, CHANNEL_BLOCK_OFFSET, CHANNEL_SECTION, DAT_SIGNATURE, DAT_TRAILER
-from vibration_levels import resolve_scale, rms_level, scale_query
+from vibration_levels import resolve_scale, rms_intervals, rms_level, scale_query
 
 
 class VibrationLevelsTest(unittest.TestCase):
+    def test_assignment_scale_boundaries_and_labels(self):
+        scale = resolve_scale({'scale': 'task'}, [10, 5000])
+        self.assertEqual(scale_query(scale), '?scale=task')
+        self.assertEqual([(key, lower, upper) for key, _, lower, upper in rms_intervals(scale)], [
+            ('task_a', 0, 1.1), ('task_b', 1.1, 2.8),
+            ('task_c', 2.8, 7.1), ('task_d', 7.1, None),
+        ])
+        for reading, level in ((0, 'task_a'), (1.099, 'task_a'), (1.1, 'task_b'),
+                               (2.799, 'task_b'), (2.8, 'task_c'), (7.099, 'task_c'), (7.1, 'task_d')):
+            with self.subTest(reading=reading):
+                self.assertEqual(rms_level(reading, scale), level)
+        self.assertIsNone(resolve_scale({'scale': ''}, [10, 5000]))
+        self.assertEqual(scale_query(None), '?scale=')
+
     def test_exact_zone_boundaries(self):
         scale = resolve_scale({'scale': 'custom', 'warning': '1,4', 'critical': '2.8'}, [10, 2000])
         for reading, level in ((0, 'normal'), (1.39, 'normal'), (1.4, 'elevated'),

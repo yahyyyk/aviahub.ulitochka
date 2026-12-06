@@ -87,7 +87,7 @@
     const canvas = figure.querySelector('canvas');
     const payload = figure.querySelector('script[type="application/json"]');
     if (!canvas || !payload) continue;
-    const {series, rate, xLimits, windows, threshold, bands = [], unit = '', envelope = false, zones = []} = JSON.parse(payload.textContent);
+    const {series, rate, xLimits, windows, threshold, bands = [], unit = '', envelope = false, zones = [], zeroBased = false} = JSON.parse(payload.textContent);
     const zoneByKey = new Map(zones.map(zone => [zone.key, zone]));
     const first = series.find(line => line.points.length)?.points;
     if (!first) continue;
@@ -101,7 +101,7 @@
     const hasThreshold = Number.isFinite(threshold);
     const positions = new Map();
     const pointsBySeries = windows ? series.map(line => new Map(line.points.map(point => [point[3], point]))) : [];
-    let yMin = windows ? 0 : Infinity;
+    let yMin = windows || zeroBased ? 0 : Infinity;
     let yMax = hasThreshold ? threshold : -Infinity;
     for (const line of series) {
       for (const [x, y, , index] of line.points) {
@@ -116,7 +116,7 @@
     const zoneTicks = zones.slice(1).filter(({min}) => min <= yMax * 4);
     if (zoneTicks.length) yMax = Math.max(yMax, zoneTicks.at(-1).min);
     const padding = (yMax - yMin) * .07 || Math.abs(yMin) * .07 || .01;
-    if (!windows) yMin -= padding;
+    if (!windows && !zeroBased) yMin -= padding;
     yMax += padding;
 
     const indexes = [...positions.keys()].sort((a, b) => positions.get(a) - positions.get(b));

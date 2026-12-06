@@ -9,7 +9,7 @@ from test_blind_holes import FIXTURE, requirement
 from blind_operations import CATALOG_FILE, training_catalogs
 import geometry
 import inputs
-from planning import analyze
+from planning import analyze, validate_machine
 
 
 PROJECT = Path(__file__).resolve().parents[1]
@@ -29,8 +29,8 @@ class TrainingBlindOperations(unittest.TestCase):
             requirement('D01', 1, (4, 48, 14), 'Диаметр', 4, 'Наклонное глухое отверстие'),
         ])
 
-    def get_route(self, catalogs, holes=None, job=None, availability=()):
-        route, transitions = analyze(job or JOB, holes or self.holes, {'risks': {}},
+    def get_route(self, catalogs, holes=None, job=None, availability=(), risks=None):
+        route, transitions = analyze(job or JOB, holes or self.holes, {'risks': risks or {}},
                                      catalogs, availability, {'rules': []})
         return route['operations'], transitions['operations']
 
@@ -72,6 +72,26 @@ class TrainingBlindOperations(unittest.TestCase):
         operations, _ = self.get_route(self.training, availability=changes)
         self.assertEqual(operations[0]['status'], 'blocked')
         self.assertIn('исключён по A10_03', operations[0]['reason'])
+
+    def test_selects_alternative_when_latest_measurement_confirms_stop(self):
+        for state, age in (('FAILURE', 1 / 60), ('PLANNED_MAINT', 3), ('OTHER_STOP', 1)):
+            with self.subTest(state=state, age=age):
+                risks = {'M01': {'risk': 0.01, 'active_failure': False, 'age_hours': age,
+                                 'observation': {'state': state}}}
+                operations, _ = self.get_route(self.training, risks=risks)
+                self.assertEqual(operations[0]['machine'], 'M02')
+                self.assertIn(state, operations[0]['rejections']['M01'])
+                risks['M01']['age_hours'] = 3.01
+                operations, _ = self.get_route(self.training, risks=risks)
+                self.assertNotIn('M01', operations[0]['rejections'])
+
+    def test_milling_capability_does_not_depend_on_constraint_wording(self):
+        machine = next(row for row in self.standard['machines'] if row['machine_id'] == 'M03')
+        machine = {**machine, 'operation_ids': 'OP30', 'constraints': 'Круговая интерполяция XY недоступна'}
+        operation = {'operation_id': 'OP30', 'machine_ids': 'M03'}
+        self.assertIn('интерполяция XY', validate_machine(machine, operation, JOB, [], JOB['finished_mm'], {}))
+        machine['capabilities'] = 'milling|xy_interpolation|3axis'
+        self.assertEqual(validate_machine(machine, operation, JOB, [], JOB['finished_mm'], {}), '')
 
 
 if __name__ == '__main__':

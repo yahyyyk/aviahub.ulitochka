@@ -6,7 +6,8 @@ import re
 from datetime import datetime
 from pathlib import Path
 from xml.etree import ElementTree as ET
-from zipfile import ZipFile
+from zipfile import BadZipFile, ZipFile
+from zlib import error as ZlibError
 
 W = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
 FIELDS = {
@@ -66,14 +67,33 @@ def worksheet(path):
 
 
 def word(path):
-    with ZipFile(path) as archive:
-        entry = archive.getinfo('word/document.xml')
-        if entry.file_size > 4_000_000:
-            raise ValueError(f'{path.name}: слишком большой XML документа')
-        try:
-            return ET.fromstring(archive.read(entry))
-        except ET.ParseError as error:
-            raise ValueError(f'{path.name}: не удалось прочитать XML документа') from error
+    limit = 4_000_000
+    try:
+        with ZipFile(path) as archive:
+            parts = [entry for entry in archive.infolist() if entry.filename == 'word/document.xml']
+            if len(parts) != 1:
+                raise ValueError(f'{path.name}: ожидается один XML основного документа Word')
+            entry = parts[0]
+            if entry.file_size > limit:
+                raise ValueError(f'{path.name}: слишком большой XML документа')
+            with archive.open(entry) as stream:
+                raw = stream.read(limit + 1)
+            if len(raw) > limit:
+                raise ValueError(f'{path.name}: слишком большой XML документа')
+        if raw.startswith((b'\xff\xfe', b'\xfe\xff')):
+            xml = raw.decode('utf-16')
+        elif raw.startswith(b'<\0'):
+            xml = raw.decode('utf-16-le')
+        elif raw.startswith(b'\0<'):
+            xml = raw.decode('utf-16-be')
+        else:
+            xml = raw.decode('utf-8-sig')
+        if '\0' in xml or '<!DOCTYPE' in xml.upper():
+            raise ValueError(f'{path.name}: недопустимый заголовок XML в DOCX')
+        return ET.fromstring(xml)
+    except (BadZipFile, EOFError, OSError, RuntimeError, NotImplementedError, ZlibError,
+            UnicodeError, ET.ParseError) as error:
+        raise ValueError(f'{path.name}: не удалось прочитать XML документа') from error
 
 
 def paragraph_text(node):

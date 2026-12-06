@@ -10,11 +10,11 @@ from datetime import datetime, timezone
 from email import policy
 from email.parser import BytesParser
 from hashlib import sha256
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from io import BytesIO, StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from threading import Thread
+from threading import Lock, Thread
 from time import monotonic
 from unicodedata import normalize
 from webbrowser import open_new_tab
@@ -28,6 +28,7 @@ import views
 from vibration_dat import MAX_DAT_BYTES
 
 UPLOAD_LIMIT = 12 * 1024 * 1024
+CLIENT_TIMEOUT_S = 15
 UPLOADS = {'step': ('model', {'.step', '.stp'}), 'a02': ('requirements', {'.csv', '.xlsx'}),
            'a03': ('assignment', {'.docx', '.xlsx'}), 'readings': ('readings', {'.csv'}),
            'availability': ('availability', {'.csv'})}
@@ -40,6 +41,7 @@ def serve(port, output, open_browser=False, *, host='127.0.0.1'):
                       add_analysis, as_json, load_catalogs, matches_baseline, run, scenario)
 
     token = secrets.token_urlsafe(24)
+    document_jobs = Lock()
     vibration_results = output / 'vibration'
     workspace_archive = WorkspaceArchive(output, project=PROJECT)
 
@@ -303,11 +305,14 @@ def serve(port, output, open_browser=False, *, host='127.0.0.1'):
         from documents import control_pdf
 
         pdf = BytesIO()
-        control_pdf(pdf, data)
+        with document_jobs:
+            control_pdf(pdf, data)
         return pdf.getvalue()
 
     def report(file, run_id, *, settings=None):
         metadata = file.with_name('documentation.json')
+        if metadata.is_symlink() or file.is_symlink():
+            raise ValueError('Ожидался файл из сохранённого прогона.')
         try:
             with metadata.open(encoding='utf-8') as data_file:
                 data = json.load(data_file)
@@ -404,6 +409,9 @@ def serve(port, output, open_browser=False, *, host='127.0.0.1'):
             if (len(parts) == 3 and parts[0] == 'result' and VALID_RUN.fullmatch(parts[1])
                     and parts[2] in ARTIFACTS):
                 file = output / parts[1] / parts[2]
+                if file.parent.is_symlink() or file.is_symlink():
+                    self.send_error(404)
+                    return
                 if parts[2] in {'cards.docx', 'stress-test.json'} and not file.is_file():
                     try:
                         directory, data = read_baseline(parts[1])
@@ -436,7 +444,11 @@ def serve(port, output, open_browser=False, *, host='127.0.0.1'):
                         mime = 'application/octet-stream'
                     if mime.startswith('text/') or mime == 'application/json':
                         mime += '; charset=utf-8'
-                    body = report(file, parts[1]) if file.name == 'report.html' else file.read_bytes()
+                    try:
+                        body = report(file, parts[1]) if file.name == 'report.html' else file.read_bytes()
+                    except (OSError, ValueError):
+                        self.send_error(404)
+                        return
                     self.output_data(200, body, mime)
                     return
             self.send_error(404)
@@ -452,6 +464,8 @@ def serve(port, output, open_browser=False, *, host='127.0.0.1'):
                 if not 0 <= size <= UPLOAD_LIMIT:
                     raise ValueError('Комплект должен занимать не более 12 МБ')
                 body = self.rfile.read(size)
+                if len(body) != size:
+                    raise ValueError('Загрузка комплекта прервалась.')
                 if path in {'/archive', '/restore'}:
                     fields = parse_qs(body.decode(), keep_blank_values=True, max_num_fields=2)
                     if fields.get('token') != [token]:
@@ -494,13 +508,17 @@ def serve(port, output, open_browser=False, *, host='127.0.0.1'):
                         raise ValueError('Сначала рассчитайте стартовый комплект NP-01')
                     baseline = demo_previous(name, previous_ids[0], saved)
                     destination = output / f'run-{secrets.token_hex(8)}'
-                    result = scenario(name, output, destination=destination, baseline=baseline)
+                    with document_jobs:
+                        result = scenario(name, output, destination=destination, baseline=baseline)
                 elif path == '/availability':
-                    result, anchor = adjust_availability(parse_qs(body.decode(), keep_blank_values=True))
+                    with document_jobs:
+                        result, anchor = adjust_availability(parse_qs(body.decode(), keep_blank_values=True))
                 elif path == '/condition':
-                    result = apply_condition(self.multipart(body))
+                    with document_jobs:
+                        result = apply_condition(self.multipart(body))
                 elif path == '/upload':
-                    result = self.upload(body)
+                    with document_jobs:
+                        result = self.upload(body)
                 else:
                     self.send_error(404)
                     return
@@ -512,7 +530,7 @@ def serve(port, output, open_browser=False, *, host='127.0.0.1'):
 
         def vibration_report(self, path):
             from vibration import CREST_ATTENTION_THRESHOLD
-            from vibration_levels import resolve_scale, rms_level
+            from vibration_levels import TASK_PROFILE, resolve_scale, rms_level
             from vibration_view import render
 
             if path == '/vibration':
@@ -539,6 +557,8 @@ def serve(port, output, open_browser=False, *, host='127.0.0.1'):
                         raise ValueError('Передано несколько значений одного параметра зоны.')
                     if values:
                         fields[key] = values[0]
+                if any(channel['metrics'] is not None for channel in result['channels'].values()):
+                    fields.setdefault('scale', TASK_PROFILE)
                 scale = resolve_scale(fields, result['band_hz'])
             except ValueError as error:
                 scale_error = str(error)
@@ -558,12 +578,12 @@ def serve(port, output, open_browser=False, *, host='127.0.0.1'):
             writer.writerow(('file', 'channel', 'sample_rate_hz', 'period_source', 'sensitivity_mv_per_m_s2', 'low_hz', 'high_hz',
                              'start_s', 'end_s', 'rms_mm_s', 'peak_mm_s', 'crest_factor', 'partial_window',
                              'crest_attention_threshold', 'crest_above_threshold',
-                             'rms_zone', 'rms_warning_mm_s', 'rms_critical_mm_s', 'rms_profile'))
+                             'rms_zone', 'rms_warning_mm_s', 'rms_critical_mm_s', 'rms_profile', 'rms_normal_mm_s'))
             filename = result['filename']
             if filename.lstrip().startswith(('=', '+', '-', '@')):
                 filename = "'" + filename
             configured = scale or {}
-            limits = tuple(configured.get(key) for key in ('warning', 'critical', 'profile'))
+            limits = tuple(configured.get(key) for key in ('warning', 'critical', 'profile', 'normal'))
             for name, channel in result['channels'].items():
                 for row in channel['windows']:
                     crest = row['crest']
@@ -695,8 +715,13 @@ def serve(port, output, open_browser=False, *, host='127.0.0.1'):
                 incoming.rmdir()
                 raise
 
-    class Server(HTTPServer):
+    class Server(ThreadingHTTPServer):
         next_archive_check = 0
+
+        def get_request(self):
+            client, address = super().get_request()
+            client.settimeout(CLIENT_TIMEOUT_S)
+            return client, address
 
         def service_actions(self):
             now = monotonic()
